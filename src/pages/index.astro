@@ -362,7 +362,7 @@ const diferenciadores = [
       border-bottom: 1px solid var(--c-border-dark-strong);
       text-decoration: none;
       color: var(--c-on-dark-2);
-      transition: padding var(--t), color var(--t);
+      transition: color var(--t);
     }
     .svc-num {
       font-family: var(--font-display);
@@ -395,8 +395,6 @@ const diferenciadores = [
       color: var(--c-on-dark-3);
       transition: transform var(--t), color var(--t);
     }
-    .svc:hover,
-    .svc:focus-visible { padding-left: var(--sp-3); }
     .svc:hover .svc-titulo,
     .svc:focus-visible .svc-titulo { color: var(--c-text-white); }
     .svc:hover .svc-flecha,
@@ -629,8 +627,6 @@ const diferenciadores = [
         border-top: none;
       }
       .svc { padding: 0 0 var(--sp-5); row-gap: 0; }
-      .svc:hover,
-      .svc:focus-visible { padding-left: 0; }
       .svc-foto,
       .svc-fila:first-child .svc-foto {
         position: static;

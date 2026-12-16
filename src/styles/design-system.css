@@ -2374,10 +2374,11 @@ html {
     transition: background var(--t), color var(--t), border-color var(--t);
 }
 
-/*  .footer-section delante: la regla de los enlaces del pie (blanco al pasar)
-    tiene más especificidad que una clase sola, y dejaba el icono blanco
-    sobre la caja blanca. */
-.footer-section .footer-social a:hover {
+/*  .footer y .footer-section delante: la regla de los enlaces del pie (blanco
+    al pasar) lleva :not(.btn), que cuenta como una clase más, y va después
+    en el archivo. Con la misma especificidad ganaba ella y el icono quedaba
+    blanco sobre la caja blanca; esta tiene una clase más. */
+.footer .footer-section .footer-social a:hover {
     background: var(--c-text-white);
     border-color: var(--c-text-white);
     color: var(--c-primary);
