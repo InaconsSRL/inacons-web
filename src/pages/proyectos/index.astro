@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageHero from '../../components/PageHero.astro';
 import { ANIOS_EXPERIENCIA } from '../../data/empresa';
-import MediaCard from '../../components/MediaCard.astro';
+import ObraCard from '../../components/ObraCard.astro';
 
 import imagenHero from '../../assets/imagenes/hero_project.webp';
 
@@ -24,7 +24,7 @@ const proyectos = (await getCollection('proyectos'))
   <section class="sec sec--muted">
     <div class="container">
 
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Portafolio</p>
         <h2 class="sh-title">Experiencia construida en cada obra</h2>
         <p class="sh-desc">
@@ -32,19 +32,8 @@ const proyectos = (await getCollection('proyectos'))
         </p>
       </div>
 
-      <div class="cards-row">
-        {proyectos.map((p) => (
-          <MediaCard
-            href={`/proyectos/${p.id}/`}
-            image={p.data.imagen}
-            alt=""
-            tag={p.data.categoria}
-            title={p.data.titulo}
-            desc={p.data.resumen}
-            meta={`${p.data.ubicacion} · ${p.data.año}`}
-            ratio="4/5"
-          />
-        ))}
+      <div class="obras">
+        {proyectos.map((p, i) => <ObraCard proyecto={p} indice={i + 1} nivel="h3" loading={i < 2 ? 'eager' : 'lazy'} />)}
       </div>
 
     </div>

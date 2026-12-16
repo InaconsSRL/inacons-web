@@ -35,18 +35,30 @@ export default defineConfig({
   // "Descargar Brochure" baja 4,8 MB que nadie pidió.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 
-  // Montserrat se descarga en el build y se sirve desde /_astro/: el visitante
-  // no conecta con Google (su IP no sale del sitio) y la fuente se cachea con
-  // el resto de activos con hash.
-  fonts: [{
-    provider: fontProviders.google(),
-    name: 'Montserrat',
-    cssVariable: '--font-montserrat',
-    weights: [400, 500, 600, 700, 800],
-    styles: ['normal'],
-    subsets: ['latin'],
-    fallbacks: ['sans-serif'],
-  }],
+  // Manrope (titulares y cifras) e Inter (texto e interfaz) se descargan en el
+  // build y se sirven desde /_astro/: el visitante no conecta con Google (su IP
+  // no sale del sitio) y las fuentes se cachean con el resto de activos con
+  // hash. Solo los pesos que el sistema usa: cada peso de más es un archivo.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Manrope',
+      cssVariable: '--font-manrope',
+      weights: [600, 700, 800],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      weights: [400, 500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+  ],
 
   // Variables validadas en el build y tipadas en `astro:env/client`.
   env: {

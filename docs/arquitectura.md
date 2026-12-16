@@ -9,7 +9,7 @@
 | Comportamiento | `src/scripts/main.ts`, un módulo empaquetado por Astro |
 | Imágenes | `astro:assets`: WebP, `srcset` y dimensiones reales generadas en el build |
 | Contenido | Content collections en `src/content/`, validadas con Zod |
-| Fuentes | Montserrat con la API de fuentes de Astro: se descarga en el build y se sirve desde `/_astro/fonts/` |
+| Fuentes | Manrope (titulares y cifras) e Inter (texto e interfaz) con la API de fuentes de Astro: se descargan en el build y se sirven desde `/_astro/fonts/` |
 | Dependencias | `astro` y `@astrojs/sitemap`. Nada más |
 
 El sitio no tiene backend ni base de datos. El único dato dinámico es el envío de los
@@ -23,10 +23,10 @@ su propio `package.json`, que se despliega en Cloudflare y no en el hosting (ver
 ```
 src/
   assets/imagenes/     fotos y logos de clientes — pasan por astro:assets
-  components/          PageHero, MediaCard, CtaBand, Galeria, Icono, SellosCertificacion
+  components/          PageHero, ObraCard, MediaCard, CtaBand, Galeria, Icono, SellosCertificacion
   content/             servicios, proyectos, recursos, certificaciones (Markdown)
   data/empresa.ts      contacto, cifras del brochure, proyectos por ciudad
-  layouts/BaseLayout   head, top-bar, nav, menú móvil, pie, JSON-LD
+  layouts/BaseLayout   head, cabecera, menú móvil, pie, JSON-LD
   lib/                 iconos.ts (catálogo de SVG), servicios.ts (orden de la colección)
   pages/               una ruta por archivo
   scripts/main.ts      comportamiento compartido
@@ -94,12 +94,18 @@ El orden de los servicios en menú, pie, home y formulario lo da el campo `menu`
 
 ## CSS
 
-`src/styles/design-system.css` tiene los tokens (color, tipografía, espaciado) y todos los
+`src/styles/design-system.css` tiene los tokens (color, tipografía, espaciado, contenedor,
+movimiento) y todos los
 componentes compartidos (botones, controles, pestañas, prosa, avisos, banda de cifras,
 asistente de pasos, preguntas frecuentes…); `/sistema/` los muestra pintados con ese mismo
 archivo, pero solo con `npm run dev`. Se importa en `BaseLayout`, así que sale minificado,
 con hash y cacheable para siempre. `scroll-animations.css` guarda solo las animaciones de
-entrada (`data-aos`).
+entrada (`data-aos`: `fade-up`, `fade-left`, `fade-right` y `revelar`, que descubre una foto).
+
+La dirección de arte es la de un plano de obra: retícula de doce columnas, filetes finos,
+numeración técnica (`.sh-num`), marcas de esquina en las fotos y la retícula `.sec--plano`
+sobre los fondos oscuros. Titulares en caja normal, botones rectos y el naranja reservado
+a la acción principal, los filetes y los números.
 
 Las páginas solo escriben en su `<style>` el layout que es suyo. Regla 1 de
 [CLAUDE.md](../CLAUDE.md): un selector de página no alcanza a lo que pinta un componente
@@ -108,27 +114,24 @@ scope de la página, así que `.marco img` en la página funciona.
 
 ## main.ts
 
-Catorce funciones `init*`, cada una aislada con `try/catch`: un error en una no detiene a
-las demás. Las que mueven algo (animaciones, cifras, máquina de escribir, carrusel, vídeo,
-desplazamiento) respetan `prefers-reduced-motion`.
+Once funciones `init*`, cada una aislada con `try/catch`: un error en una no detiene a
+las demás. Las que mueven algo (animaciones, cifras, vídeo, desplazamiento) respetan
+`prefers-reduced-motion`. La entrada del titular del hero y la de las cabeceras de página
+son CSS puro (`entrada-subir`): no dependen de este archivo.
 
 | Función | Qué hace | Hook HTML |
 |---|---|---|
 | `initScrollAnimations` | Animación de entrada; pone `.aos-listo` en `<html>`, que apaga el respaldo de CSS que lo muestra todo si el script no corre | `data-aos`, `data-aos-duration`, `data-aos-delay` |
-| `initTypewriter` | Escribe las palabras del H1 del home; pone `.tw-listo` en `<html>` (mismo respaldo) | `.word.typewriter[data-text]` + `.tw-typed` |
 | `initCounters` | Anima cifras al entrar en vista | `data-counter`, `data-prefix`, `data-suffix` |
 | `initMobileMenu` | Menú móvil, acordeón, trampa de foco | `#menuToggle`, `#mobileMenu` |
 | `initNavDropdown` | Esc cierra el desplegable de Servicios aunque el foco o el cursor sigan encima | `.nav .dropdown` (clase `.dropdown--cerrado`) |
-| `initAccesos` | Esc, clic fuera y foco fuera cierran el `<details>` de Accesos del top-bar | `.top-bar-accesos` |
-| `initHeaderScroll` | Oculta header y top-bar al bajar | `#header`, `.top-bar` |
+| `initAccesos` | Esc, clic fuera y foco fuera cierran el `<details>` de Accesos de la cabecera | `.accesos` |
+| `initHeaderScroll` | Cabecera transparente arriba, sólida al bajar (`.scrolled`) y apartada mientras se baja (`.hidden`) | `#header` |
 | `initBackToTop` | Botón volver arriba; se aparta mientras hay foco en un campo de formulario | `#backToTop` |
 | `initSmoothScroll` | Anclas `#` con margen del header | `a[href^="#"]` |
-| `initResponsive` | Clase `with-topbar` en escritorio | `#header`, `.main` |
-| `initClientsCarousel` | Pausa del carrusel de clientes | `.clients-track`, `#clientsPauseBtn` |
 | `initHeroVideo` | Carga el vídeo solo en escritorio | `.hero-video[data-src]`, `#heroPauseBtn` |
 | `initTabs` | Pestañas ARIA: clic, flechas, Inicio y Fin | `[role="tablist"]` con `[role="tab"][aria-controls]` |
-| `initScrollHint` | Flecha del hero | `.scroll-hint` |
-| `initCoverageMap` | Inyecta el mapa, dibuja los pines y resalta juntos departamento y fila de la lista | `#peruMapContainer[data-ciudades]`, `[data-id-mapa]` en cada fila |
+| `initCoverageMap` | Inyecta el mapa, dibuja los pines y resalta juntos departamento y fila de la lista, con cursor, foco o toque | `#peruMapContainer[data-ciudades]`, `[data-id-mapa]` y `tabindex="0"` en cada fila |
 
 El HTML ya trae el valor final de cada cifra y el contenido visible: `main.ts` solo anima.
 Las animaciones `data-aos` ocultan contenido únicamente bajo la clase `.js`, que pone una
@@ -160,19 +163,28 @@ y `peso` (1–4) la intensidad del relleno y el tamaño del pin.
 
 ## Home
 
-Secciones claro/oscuro alternadas (referencia Bechtel): hero con vídeo y, debajo del
-titular, la banda con las cuatro cifras del brochure (`.stat-band`) → quiénes somos →
-servicios → presencia nacional (mapa) → proyectos destacados (los tres primeros con
-`destacado: true`; la sección no se emite si no hay) → clientes → banda de cierre. El
-póster del vídeo es un `<Image>` con `srcset` (768, 1280 y 1920 px) y es la imagen LCP; el
-vídeo solo se descarga en escritorio, sin ahorro de datos y sin movimiento reducido.
+Secciones claro/oscuro alternadas: hero con vídeo → banda con las cuatro cifras del
+brochure → quiénes somos (composición asimétrica con dos fotos) → líneas de servicio
+(explorador: lista numerada y foto que cambia con el cursor o el foco, sin JavaScript; en
+móvil, fichas con su foto) → proyectos destacados (`ObraCard` en la retícula `.obras`; los
+cuatro primeros con `destacado: true`; la sección no se emite si no hay) → presencia
+nacional (mapa sobre azul profundo) → clientes (retícula quieta, sin carrusel) → sistema
+integrado de gestión (las normas de la colección, con su certificado) → sostenibilidad →
+banda de cierre. El póster del vídeo es un `<Image>` con `srcset` (768, 1280 y 1920 px) y es
+la imagen LCP; el vídeo solo se descarga en escritorio, sin ahorro de datos y sin
+movimiento reducido.
+
+La foto del explorador de servicios vive dentro de su enlace y se posiciona contra el
+contenedor (`.svc-explorador`): por eso el `<li>` y el `<a>` no pueden llevar `position`.
 
 ## Fichas de servicio y de proyecto
 
 `servicios/[slug].astro` y `proyectos/[slug].astro` pintan solo lo que el `.md` trae: sin
 `destacados`, `faqs`, `galeria` o `ficha`, la sección no se emite. Con `faqs` sale también
 el `FAQPage` en el JSON-LD. Un servicio con `categoria` lista los proyectos de esa
-categoría. Las dos fichas cierran con la banda de contacto sobre la foto de la ficha.
+categoría. La ficha de proyecto abre con la ficha técnica en banda (ubicación, categoría, año
+y lo que traiga `ficha`). Las dos fichas cierran con la banda de contacto sobre la foto de
+la ficha.
 
 ## Lo que un rediseño no puede romper
 

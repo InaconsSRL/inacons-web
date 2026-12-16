@@ -87,8 +87,19 @@ entenderlo sin ella.
       página apunta a "constructora en Huancayo". Una página de sede con contenido propio y
       un perfil de Google Business por oficina.
 
+- [ ] **Fotografía real para el rediseño (2026-12-15).** El rediseño pone la foto en primer
+      plano y varias de las que hay son renders o imágenes genéricas: `image_infraestructura`,
+      `image_consultor`, `image_paisajismo`, `home_about`, `tecnologia_bim`,
+      `tecnologia_control` y `seguridad.png` (esta última con el logo mal escrito en el
+      chaleco, visible en /sostenibilidad/). Hacen falta: una foto propia por línea de
+      servicio, fotos de cada proyecto (las galerías de Palmeras 7A y Pucusana repiten las
+      mismas tres fotos genéricas).
+
 ### Medición y pruebas
 
+- [ ] **Lighthouse tras el rediseño (2026-12-15).** Medir Performance, Accessibility, Best
+      Practices y SEO en el home y en una ficha, en móvil y escritorio: el rediseño cambió
+      tipografías, hero y composición y no se midió.
 - [ ] **Lighthouse** en móvil sobre las cinco páginas clave, sobre todo el LCP del home.
 - [ ] **C-01:** no se mide ninguna conversión. Mínimo, contar semanalmente las filas de
       `consultas` (ahora con su `motivo`). Cloudflare Web Analytics no registra eventos ni
@@ -124,6 +135,42 @@ las sesiones del mismo día, abajo.
       antes de aceptarlas en reportes anónimos.
 - [ ] La banda de cierre con foto solo se usa en las fichas; nosotros, sostenibilidad y
       documentos siguen con la lisa.
+
+## 2026-12-15 — Rediseño integral
+
+Rediseño visual de todo el sitio sobre la misma arquitectura: mismas rutas, colecciones,
+formularios, Worker, metadatos y datos estructurados.
+
+- **Sistema.** Tokens nuevos en `design-system.css`: paleta con `--c-deep` (#0B1424) y
+  `--c-bg-muted` (#F5F7FA), Manrope para titulares y cifras e Inter para texto (antes
+  Montserrat), escala fluida con `clamp()`, contenedor de 1360px con margen fluido
+  (`--container`, `--gutter`), `--header-h` y una sola curva de movimiento. Botones rectos de
+  48px en caja normal; el naranja queda para `.btn-accent`, los filetes y los números. El
+  redondeo (6 y 8px) no cambia: fue decisión del 2026-11-05.
+- **Cabecera.** Una sola barra, transparente sobre el hero y sólida al bajar. Desaparece el
+  top-bar: Brochure, Accesos y Contáctanos van a la derecha de la barra; correo, teléfono y
+  redes, al pie y al menú móvil. Servicios abre un panel con las seis líneas. La cabecera
+  pasa a menú móvil por debajo de 1180px. La regla 8 de CLAUDE.md se reescribió con esto.
+- **Home.** Orden nuevo, pedido expresamente: hero → cifras → quiénes somos → servicios →
+  proyectos → presencia → clientes → gestión certificada → sostenibilidad → cierre.
+  Sustituye al orden del 2026-11-04. El H1 pasa del lema a «Construimos la infraestructura
+  que impulsa al Perú.»; el lema queda al pie del hero y en el pie del sitio. Fuera la
+  máquina de escribir y el carrusel de clientes (`initTypewriter`, `initClientsCarousel`,
+  `initResponsive`, `initScrollHint`): la entrada del titular es CSS y los logos van en una
+  retícula quieta, a su color.
+- **Interiores.** Nosotros, Servicios y la ficha de proyecto se recompusieron (filas
+  editoriales, ficha técnica en banda, portafolio con `ObraCard`); el resto hereda el
+  sistema. `MediaCard` queda solo en `/sistema/`.
+- **Se mantuvo.** El trato de «tú» (el encargo traía «su próximo proyecto»): decisión del
+  2026-11-04. No se agregaron cifras, clientes ni certificaciones; los cuatro diferenciadores
+  del home salen de lo que el sitio ya documenta.
+- **Un fallo que vale recordar.** `data-aos="revelar"` recortaba con `clip-path` el mismo
+  elemento que se observa, y un elemento recortado al 100% nunca «entra en vista»: la foto
+  no aparecía. El recorte va en el hijo. Y en `.obras`, doce columnas con separación de
+  48px desbordaban el teléfono: en móvil la rejilla es de una columna de verdad.
+- **Sin medir.** Lighthouse no se corrió (no hay Chrome de línea de comandos en la máquina de
+  trabajo): queda en *Medición y pruebas*. `/sistema/` desborda a lo ancho en móvil en la
+  muestra de tipografía (`.ds-tipo-meta`); es solo de desarrollo.
 
 ## 2026-11-05 — Redondeo suave e iconografía
 

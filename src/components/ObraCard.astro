@@ -1,0 +1,63 @@
+---
+/**
+ * ObraCard.astro
+ * ─────────────────────────────────────────────────────────────
+ * Un proyecto en el portafolio: fotografía grande y, debajo, la ficha
+ * mínima —número, categoría, año, nombre y ubicación— sobre el fondo de la
+ * sección. El texto no va encima de la foto: la obra se ve entera.
+ *
+ * Va siempre dentro de `.obras`, que reparte las fichas en una retícula
+ * asimétrica (7 y 5 columnas, alternando) y funciona igual con dos
+ * proyectos que con doce.
+ *
+ * Los estilos (.obra*, .obras) viven en design-system.css: la foto la pinta
+ * <Image> dentro de este componente y un selector de página no la alcanza
+ * (regla 1 de CLAUDE.md).
+ *
+ * Uso:
+ *   <div class="obras">
+ *     {proyectos.map((p, i) => <ObraCard proyecto={p} indice={i + 1} />)}
+ *   </div>
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+  /** Posición en la lista, desde 1: se pinta como "01". */
+  indice: number;
+  /** Nivel del título: h3 dentro de una sección con h2, h2 en un listado. */
+  nivel?: 'h2' | 'h3';
+  loading?: 'lazy' | 'eager';
+}
+
+const { proyecto, indice, nivel: Titulo = 'h3', loading = 'lazy' } = Astro.props;
+const { titulo, ubicacion, categoria, año, imagen } = proyecto.data;
+---
+
+<article class="obra" data-aos="fade-up">
+  <a class="obra-enlace" href={`/proyectos/${proyecto.id}/`}>
+    <div class="obra-foto">
+      <!-- alt vacío: el título, justo debajo y dentro del mismo enlace, ya nombra la obra. -->
+      <Image
+        quality={72}
+        src={imagen}
+        alt=""
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 58vw, 100vw"
+        loading={loading}
+      />
+    </div>
+    <div class="obra-ficha">
+      <p class="obra-meta">
+        <span class="obra-num" aria-hidden="true">{String(indice).padStart(2, '0')}</span>
+        <span>{categoria}</span>
+        <span>{año}</span>
+      </p>
+      <Titulo class="obra-titulo">{titulo}</Titulo>
+      <p class="obra-lugar"><Icono nombre="ubicacion" tam={14} /> {ubicacion}</p>
+      <span class="obra-cta">Ver ficha del proyecto <Icono nombre="flecha-derecha" tam={14} /></span>
+    </div>
+  </a>
+</article>

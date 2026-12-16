@@ -11,6 +11,22 @@ import imagenObra from '../assets/imagenes/about_section.webp';
 import imagenEquipo from '../assets/imagenes/about_team.webp';
 
 const cifras = [CIFRAS.experiencia, CIFRAS.trabajadores, CIFRAS.inversion];
+
+const valores = [
+  { nombre: 'Confianza',      texto: 'El pilar de nuestras relaciones.' },
+  { nombre: 'Innovación',     texto: 'Evolución constante en procesos y tecnología.' },
+  { nombre: 'Trascender',     texto: 'Dejar un legado de calidad en cada obra.' },
+  { nombre: 'Lealtad',        texto: 'Compromiso recíproco a largo plazo.' },
+  { nombre: 'Identificación', texto: 'Comprometerse con los objetivos de la organización, asumiéndolos como propios.' },
+];
+
+const pilares = [
+  { titulo: 'Experiencia', texto: `Más de ${ANIOS_EXPERIENCIA} años de obra ejecutada en la costa y la sierra del Perú, para clientes del sector público y privado.` },
+  { titulo: 'Innovación y sostenibilidad', texto: 'Metodología BIM, supervisión con drones y gestión ambiental certificada en ISO 14001: menos errores en obra y menos impacto en el entorno.' },
+  { titulo: 'Orientación al cliente', texto: 'Un solo equipo responde por tu proyecto, desde la planificación hasta la entrega, y te acompaña después de entregar la obra.' },
+  { titulo: 'Equipo humano', texto: `Más de ${CIFRAS.trabajadores.valor} trabajadores por obra y un equipo técnico multidisciplinario que se adapta a cada geografía y condición.` },
+];
+const dosCifras = (n: number) => String(n).padStart(2, '0');
 ---
 
 <BaseLayout
@@ -23,104 +39,110 @@ const cifras = [CIFRAS.experiencia, CIFRAS.trabajadores, CIFRAS.inversion];
     title="Conoce INACONS"
     subtitle={`Ingeniería y construcción con más de ${ANIOS_EXPERIENCIA} años en el Perú`}
     current="Nosotros"
+    size="md"
   />
 
   <!-- QUIÉNES SOMOS -->
   <section class="sec sec--white">
     <div class="container">
-      <div class="about-intro-grid">
-        <div data-aos="fade-right">
-          <div class="sh">
+      <div class="intro-grid">
+        <div class="intro-texto">
+          <div class="sh" data-aos="fade-up">
             <p class="sh-label">Quiénes somos</p>
             <h2 class="sh-title">Una empresa construida sobre confianza y resultados</h2>
           </div>
-          <p class="body-text">
-            Somos INACONS, una empresa con más de {ANIOS_EXPERIENCIA} años de experiencia en ingeniería y construcción en el Perú. Desarrollamos proyectos de alta complejidad con un sistema de gestión certificado en calidad, ambiente, seguridad y antisoborno.
-          </p>
-          <p class="body-text">
-            Nuestro equipo multidisciplinario, con más de {CIFRAS.trabajadores.valor} trabajadores por obra, nos permite ofrecer soluciones especializadas y cumplir con nuestra misión: transformar espacios y construir confianza en cada proyecto.
-          </p>
-          <div class="about-stat-row">
-            {cifras.map((c) => (
-              <div class="about-stat">
-                <strong data-counter={c.valor} data-prefix={c.prefijo} data-suffix={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</strong>
-                <span>{c.rotulo}</span>
-              </div>
-            ))}
+          <div data-aos="fade-up" data-aos-delay="100">
+            <p class="body-text body-text--lead">
+              Somos INACONS, una empresa con más de {ANIOS_EXPERIENCIA} años de experiencia en ingeniería y construcción en el Perú. Desarrollamos proyectos de alta complejidad con un sistema de gestión certificado en calidad, ambiente, seguridad y antisoborno.
+            </p>
+            <p class="body-text">
+              Nuestro equipo multidisciplinario, con más de {CIFRAS.trabajadores.valor} trabajadores por obra, nos permite ofrecer soluciones especializadas y cumplir con nuestra misión: transformar espacios y construir confianza en cada proyecto.
+            </p>
+            <a href="/contacto/" class="btn btn-primary intro-cta">
+              Contáctanos
+              <Icono nombre="flecha-derecha" tam={16} />
+            </a>
           </div>
-          <a href="/contacto/" class="btn btn-primary about-cta">
-            Contáctanos
-            <Icono nombre="flecha-derecha" tam={14} />
-          </a>
         </div>
-        <div class="about-intro-img" data-aos="fade-left">
-          <Image quality={70} src={imagenObra} alt="Equipo INACONS en obra" widths={[480, 720, 960]} sizes="(min-width: 1024px) 50vw, 100vw" />
+        <div class="intro-foto">
+          <span class="intro-marca intro-marca--a" aria-hidden="true"></span>
+          <span class="intro-marca intro-marca--b" aria-hidden="true"></span>
+          <div class="intro-foto-marco" data-aos="revelar">
+            <Image quality={72} src={imagenObra} alt="Trabajador de INACONS en obra" widths={[480, 720, 960]} sizes="(min-width: 1024px) 40vw, 100vw" />
+          </div>
         </div>
+      </div>
+
+      <!-- Cifras del brochure (src/data/empresa.ts). data-counter es el contrato con main.ts. -->
+      <dl class="intro-cifras">
+        {cifras.map((c, i) => (
+          <div class="intro-cifra" data-aos="fade-up" data-aos-delay={i * 90}>
+            <dt>{c.rotulo}</dt>
+            <dd data-counter={c.valor} data-prefix={c.prefijo} data-suffix={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- MISIÓN Y VISIÓN -->
+  <section class="sec sec--dark sec--plano">
+    <div class="container">
+      <div class="sh sh--medium" data-aos="fade-up">
+        <p class="sh-label">Ingeniería que construye</p>
+        <h2 class="sh-title">Principios que guían cada proyecto</h2>
+      </div>
+      <div class="mv-grid">
+        <article class="mv" data-aos="fade-up">
+          <p class="mv-rotulo">Misión</p>
+          <h3 class="mv-titulo">Generamos valor en cada obra</h3>
+          <p class="mv-texto">Desarrollar servicios de ingeniería y construcción en obras civiles, infraestructura y electromecánicas, transformando la calidad de vida y asegurando la continuidad operativa de nuestros clientes, con innovación y desarrollo responsable.</p>
+        </article>
+        <article class="mv" data-aos="fade-up" data-aos-delay="120">
+          <p class="mv-rotulo">Visión</p>
+          <h3 class="mv-titulo">Hacia Latinoamérica en 2030</h3>
+          <p class="mv-texto">Ser reconocidos como una empresa sólida en ingeniería y construcción, con capacidad para diversificar sus servicios y consolidar su presencia en Latinoamérica para 2030.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- MISIÓN / VISIÓN / VALORES -->
-  <section class="sec sec--muted">
+  <!-- VALORES -->
+  <section class="sec sec--white">
     <div class="container">
-      <div class="mvv-grid">
-        <div>
+      <div class="valores-grid">
+        <div class="valores-cabecera">
           <div class="sh" data-aos="fade-up">
-            <p class="sh-label">Ingeniería que construye</p>
-            <h2 class="sh-title">Principios que guían cada proyecto</h2>
+            <p class="sh-label">Valores</p>
+            <h2 class="sh-title">Lo que nos define como equipo</h2>
           </div>
-          <div class="mvv-block" data-aos="fade-up" data-aos-delay="80">
-            <p class="mvv-label">Misión</p>
-            <h3 class="mvv-title">Generamos valor en cada obra</h3>
-            <p class="mvv-desc">Desarrollar servicios de ingeniería y construcción en obras civiles, infraestructura y electromecánicas, transformando la calidad de vida y asegurando la continuidad operativa de nuestros clientes, con innovación y desarrollo responsable.</p>
-          </div>
-          <div class="mvv-block" data-aos="fade-up" data-aos-delay="160">
-            <p class="mvv-label">Visión</p>
-            <h3 class="mvv-title">Hacia Latinoamérica en 2030</h3>
-            <p class="mvv-desc">Ser reconocidos como una empresa sólida en ingeniería y construcción, con capacidad para diversificar sus servicios y consolidar su presencia en Latinoamérica para 2030.</p>
-          </div>
-          <div class="mvv-block" data-aos="fade-up" data-aos-delay="240">
-            <p class="mvv-label">Valores</p>
-            <h3 class="mvv-title">Lo que nos define como equipo</h3>
-            <div class="valores-list">
-              <div class="feature-item feature-item--card feature-item--sm">
-                <span class="feature-title">Confianza</span>
-                <p class="feature-desc">El pilar de nuestras relaciones.</p>
-              </div>
-              <div class="feature-item feature-item--card feature-item--sm">
-                <span class="feature-title">Innovación</span>
-                <p class="feature-desc">Evolución constante en procesos y tecnología.</p>
-              </div>
-              <div class="feature-item feature-item--card feature-item--sm">
-                <span class="feature-title">Trascender</span>
-                <p class="feature-desc">Dejar un legado de calidad en cada obra.</p>
-              </div>
-              <div class="feature-item feature-item--card feature-item--sm">
-                <span class="feature-title">Lealtad</span>
-                <p class="feature-desc">Compromiso recíproco a largo plazo.</p>
-              </div>
-              <div class="feature-item feature-item--card feature-item--sm">
-                <span class="feature-title">Identificación</span>
-                <p class="feature-desc">Comprometerse con los objetivos de la organización, asumiéndolos como propios.</p>
-              </div>
-            </div>
-          </div>
-          <div class="mvv-block" data-aos="fade-up" data-aos-delay="320">
-            <p class="mvv-label">Homologaciones</p>
-            <p class="mvv-desc">SGS · HODELPE (Homologado)</p>
+          <div class="valores-foto" data-aos="revelar">
+            <Image quality={70} src={imagenEquipo} alt="Personal de INACONS en una charla de seguridad" widths={[480, 720, 960]} sizes="(min-width: 1024px) 36vw, 100vw" />
           </div>
         </div>
-        <div class="mvv-img" data-aos="fade-left">
-          <Image quality={70} src={imagenEquipo} alt="Equipo INACONS" widths={[480, 720, 960]} sizes="(min-width: 1024px) 45vw, 100vw" />
+        <div class="valores-columna">
+          <ol class="valores-lista">
+            {valores.map((v, i) => (
+              <li class="valor" data-aos="fade-up" data-aos-delay={i * 70}>
+                <span class="valor-num" aria-hidden="true">{dosCifras(i + 1)}</span>
+                <h3 class="valor-nombre">{v.nombre}</h3>
+                <p class="valor-texto">{v.texto}</p>
+              </li>
+            ))}
+          </ol>
+          <p class="homologaciones" data-aos="fade-up">
+            <span class="homologaciones-rotulo">Homologaciones</span>
+            SGS · HODELPE (Homologado)
+          </p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- VIDEO INSTITUCIONAL -->
-  <section class="sec sec--white video-inst-sec" aria-labelledby="video-institucional-heading">
+  <section class="sec sec--muted" aria-labelledby="video-institucional-heading">
     <div class="container">
-      <div class="sh sh--center sh--narrow video-inst-sh" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">INACONS</p>
         <h2 id="video-institucional-heading" class="sh-title">Video institucional</h2>
       </div>
@@ -137,48 +159,32 @@ const cifras = [CIFRAS.experiencia, CIFRAS.trabajadores, CIFRAS.inversion];
   </section>
 
   <!-- POR QUÉ INACONS -->
-  <section class="sec sec--muted">
+  <section class="sec sec--white">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Lo que nos diferencia</p>
         <h2 class="sh-title">Por qué elegir INACONS</h2>
         <p class="sh-desc">Cuatro pilares que definen nuestra forma de trabajar.</p>
       </div>
-      <div class="pillars-grid">
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="80">
-          <div class="feature-num" aria-hidden="true">01</div>
-          <h3 class="feature-title">Experiencia</h3>
-          <p class="feature-desc">Más de {ANIOS_EXPERIENCIA} años de obra ejecutada en la costa y la sierra del Perú, para clientes del sector público y privado.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="160">
-          <div class="feature-num" aria-hidden="true">02</div>
-          <h3 class="feature-title">Innovación y sostenibilidad</h3>
-          <p class="feature-desc">Metodología BIM, supervisión con drones y gestión ambiental certificada en ISO 14001: menos errores en obra y menos impacto en el entorno.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="240">
-          <div class="feature-num" aria-hidden="true">03</div>
-          <h3 class="feature-title">Orientación al cliente</h3>
-          <p class="feature-desc">Un solo equipo responde por tu proyecto, desde la planificación hasta la entrega, y te acompaña después de entregar la obra.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="320">
-          <div class="feature-num" aria-hidden="true">04</div>
-          <h3 class="feature-title">Equipo humano</h3>
-          <p class="feature-desc">Más de {CIFRAS.trabajadores.valor} trabajadores por obra y un equipo técnico multidisciplinario que se adapta a cada geografía y condición.</p>
-        </div>
+      <div class="pilares">
+        {pilares.map((p, i) => (
+          <div class="pilar" data-aos="fade-up" data-aos-delay={i * 80}>
+            <span class="pilar-num" aria-hidden="true">{dosCifras(i + 1)}</span>
+            <h3 class="pilar-titulo">{p.titulo}</h3>
+            <p class="pilar-texto">{p.texto}</p>
+          </div>
+        ))}
       </div>
     </div>
   </section>
 
   <!--
     Las certificaciones cierran la pagina: son la prueba de los cuatro
-    pilares de la seccion de arriba. Van despues de una seccion --muted,
-    asi que el componente pinta en --white y la alternancia sigue.
-
-    Mientras ninguna norma tenga sello autorizado esto no emite nada en
-    produccion; el hueco solo se ve en desarrollo.
+    pilares de la seccion de arriba. Mientras ninguna norma tenga sello
+    autorizado esto no emite nada en produccion; el hueco solo se ve en
+    desarrollo.
   -->
   <SellosCertificacion />
-
 
   <CtaBand
     label="Trabajemos juntos"
@@ -194,149 +200,162 @@ const cifras = [CIFRAS.experiencia, CIFRAS.trabajadores, CIFRAS.inversion];
 
 <style>
   .body-text {
+    max-width: 58ch;
     font-size: var(--fs-md);
     color: var(--c-text-body);
-    line-height: 1.85;
+    line-height: 1.75;
     margin-bottom: var(--sp-5);
   }
+  .body-text--lead { font-size: var(--fs-lg); line-height: 1.65; color: var(--c-text-heading); }
 
-  /* Quiénes somos */
-  .about-intro-grid {
+  /* Quiénes somos: texto en seis columnas, foto vertical en cinco, y las
+     cifras del brochure en una banda con filetes que cierra el bloque. */
+  .intro-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sp-l3);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
     align-items: center;
   }
+  .intro-texto { grid-column: 1 / span 6; }
+  .intro-cta { margin-top: var(--sp-4); }
+  .intro-foto { grid-column: 8 / -1; position: relative; }
+  .intro-foto-marco { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); }
+  .intro-foto-marco img,
+  .valores-foto img { width: 100%; height: 100%; object-fit: cover; }
+  /* Marcas de esquina de plano: acotan la foto sin enmarcarla. */
+  .intro-marca { position: absolute; width: var(--sp-6); height: var(--sp-6); border: 0 solid var(--c-accent); }
+  .intro-marca--a { top: calc(-1 * var(--sp-4)); right: calc(-1 * var(--sp-4)); border-top-width: 1px; border-right-width: 1px; }
+  .intro-marca--b { bottom: calc(-1 * var(--sp-4)); left: calc(-1 * var(--sp-4)); border-bottom-width: 1px; border-left-width: 1px; }
 
-  .about-intro-img {
-    position: relative;
-    height: 500px;
-  }
-
-  .about-intro-img::before {
-    content: '';
-    position: absolute;
-    top: -10px; left: -10px; right: 10px; bottom: 10px;
-    border: 1.5px solid var(--c-border);
-    border-radius: var(--radius);
-    z-index: 0;
-  }
-
-  .about-intro-img img {
-    position: relative; z-index: 1;
-    width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius);
-  }
-
-  .about-stat-row { display: flex; gap: var(--sp-l1); margin-top: var(--sp-l1); }
-  .about-cta { margin-top: var(--sp-l1); }
-
-  .about-stat strong {
-    display: block;
-    font-size: var(--fs-display); font-weight: var(--fw-display);
-    color: var(--c-primary); letter-spacing: var(--ls-tight); line-height: 1;
-  }
-
-  .about-stat span {
-    font-size: var(--fs-sm); color: var(--c-text-muted);
-    font-weight: var(--fw-medium); text-transform: uppercase; letter-spacing: var(--ls-ui);
-  }
-
-  /* Misión / Visión / Valores */
-  .mvv-grid {
+  .intro-cifras {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: var(--sp-l2);
+    grid-template-columns: repeat(3, 1fr);
+    margin: var(--sp-l4) 0 0;
+    border-top: 1px solid var(--c-border-strong);
+  }
+  .intro-cifra {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    padding: var(--sp-7) var(--sp-7) 0;
+    border-left: 1px solid var(--c-border);
+  }
+  .intro-cifra:first-child { padding-left: 0; border-left: none; }
+  .intro-cifra dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-cifra);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--c-primary);
+    white-space: nowrap;
+  }
+  .intro-cifra dt { font-size: var(--fs-base); color: var(--c-text-muted); }
+
+  /* Misión y visión: dos columnas a tamaño de titular, separadas por un filete. */
+  .mv-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .mv { padding: var(--sp-l1) var(--sp-l3) var(--sp-2) 0; border-top: 1px solid var(--c-border-dark-strong); }
+  .mv + .mv { padding-left: var(--sp-l3); padding-right: 0; border-left: 1px solid var(--c-border-dark-strong); }
+  .mv-rotulo {
+    margin-bottom: var(--sp-5);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-accent);
+  }
+  .mv-titulo { margin-bottom: var(--sp-5); font-size: var(--fs-2xl); line-height: 1.12; color: var(--c-text-white); text-wrap: balance; }
+  .mv-texto { font-size: var(--fs-md); line-height: 1.75; color: var(--c-on-dark-2); }
+
+  /* Valores: lista numerada con filetes, no tarjetas. */
+  .valores-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
     align-items: start;
   }
-
-  .mvv-grid > div:first-child > .sh {
-    margin-bottom: var(--sp-6);
-  }
-
-  .mvv-img {
-    position: sticky; top: 120px;
-    height: 520px; border-radius: var(--radius); overflow: hidden;
-  }
-
-  .mvv-img img { width: 100%; height: 100%; object-fit: cover; }
-
-  .mvv-block {
-    padding: var(--sp-4) 0;
-    border-top: 1px solid var(--c-border-light);
-  }
-
-  .mvv-block:first-child { border-top: none; padding-top: 0; }
-
-  .mvv-label {
-    font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label);
-    text-transform: uppercase; color: var(--c-secondary);
-    margin-bottom: var(--sp-1);
-  }
-
-  .mvv-title {
-    font-size: var(--fs-lg); font-weight: var(--fw-bold);
-    color: var(--c-text-heading); margin-bottom: var(--sp-2);
-  }
-
-  .mvv-desc { font-size: var(--fs-base); color: var(--c-text-muted); line-height: 1.75; }
-
-  .valores-list {
+  .valores-cabecera { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--sp-7)); }
+  .valores-foto { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); }
+  .valores-columna { grid-column: 7 / -1; }
+  .valores-lista { border-top: 1px solid var(--c-border-strong); }
+  .valor {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--sp-2) var(--sp-3);
-    margin-top: var(--sp-2);
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--sp-2) var(--sp-5);
+    align-items: baseline;
+    padding: var(--sp-6) 0;
+    border-bottom: 1px solid var(--c-border);
   }
-
+  .valor-num,
+  .pilar-num {
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--ls-ui);
+    color: var(--c-accent-ink);
+  }
+  .valor-nombre { margin: 0; font-size: var(--fs-xl); }
+  .valor-texto { margin: 0; font-size: var(--fs-base); line-height: 1.6; color: var(--c-text-muted); }
+  .homologaciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+    align-items: baseline;
+    margin: var(--sp-7) 0 0;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    color: var(--c-text-heading);
+  }
+  .homologaciones-rotulo {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
 
   /* Video institucional */
-  .video-inst-sec .video-inst-sh {
-    margin-bottom: var(--sp-6);
-  }
-
-  .video-inst-sec .video-inst-sh .sh-title {
-    margin-bottom: 0;
-  }
-
   .contenedor-video {
     position: relative;
-    padding-bottom: 56.25%;
-    height: 0;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    max-width: 900px;
-    margin: 0 auto;
     border-radius: var(--radius);
-    box-shadow: 0 12px 40px color-mix(in srgb, var(--c-primary) 8%, transparent);
+    background: var(--c-deep);
   }
+  .contenedor-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-  .contenedor-video iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  /* Pilares */
-  .pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--sp-1);
-    margin-top: var(--sp-l2);
-  }
-
+  /* Pilares: cuatro columnas con filete arriba, sin caja. */
+  .pilares { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-l1) var(--grid-gap); }
+  .pilar { padding-top: var(--sp-5); border-top: 1px solid var(--c-border-strong); }
+  .pilar-num { display: block; margin-bottom: var(--sp-l1); }
+  .pilar-titulo { margin-bottom: var(--sp-3); font-size: var(--fs-xl); line-height: 1.15; }
+  .pilar-texto { font-size: var(--fs-base); line-height: 1.65; color: var(--c-text-muted); }
 
   @media (max-width: 1023.98px) {
-    .about-intro-grid { grid-template-columns: 1fr; gap: var(--sp-l1); }
-    .about-intro-img { height: 360px; }
-    .mvv-grid { grid-template-columns: 1fr; gap: var(--sp-l1); }
-    .mvv-img { position: relative; top: 0; height: 280px; }
-    .valores-list { grid-template-columns: 1fr; }
-    .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+    .intro-grid,
+    .valores-grid { display: block; }
+    .intro-foto { max-width: 480px; margin: var(--sp-l2) var(--sp-4) 0; }
+    .valores-cabecera { position: static; margin-bottom: var(--sp-l1); }
+    .pilares { grid-template-columns: 1fr 1fr; }
+    .mv { padding-right: var(--sp-7); }
+    .mv + .mv { padding-left: var(--sp-7); }
+    .intro-cifras { margin-top: var(--sp-l3); }
+    .intro-cifra { padding-inline: var(--sp-5); }
   }
-
   @media (max-width: 639.98px) {
-    .pillars-grid { grid-template-columns: 1fr; }
-    .about-stat-row { flex-wrap: wrap; gap: var(--sp-6); }
+    .mv-grid,
+    .pilares { grid-template-columns: 1fr; }
+    .mv,
+    .mv + .mv { padding: var(--sp-7) 0; border-left: none; }
+    .valor { grid-template-columns: 2.5rem minmax(0, 1fr); }
+    .valor-texto { grid-column: 2; }
+    .intro-cifras { grid-template-columns: 1fr; }
+    .intro-cifra,
+    .intro-cifra:first-child { padding: var(--sp-5) 0; border-left: none; border-bottom: 1px solid var(--c-border); }
+    .pilar-num { margin-bottom: var(--sp-5); }
   }
 </style>

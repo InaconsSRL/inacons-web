@@ -10,7 +10,7 @@ import { serviciosPorMenu } from '../lib/servicios';
 import { formatoYPeso } from '../lib/archivos';
 import { PESTANA_NUEVA } from '../lib/enlaces';
 import { getCollection } from 'astro:content';
-import { BROCHURE, CONTACTO, DESCRIPCION_EMPRESA, PRIVACIDAD_PUBLICADA, enlaceWhatsapp, type Sede } from '../data/empresa';
+import { BROCHURE, CONTACTO, DESCRIPCION_EMPRESA, PRIVACIDAD_PUBLICADA, enlaceWhatsapp, zonaDeSede, type Sede } from '../data/empresa';
 import { ID_ORGANIZACION } from '../lib/datos-estructurados';
 import imagenPorDefecto from '../assets/imagenes/image_heroprincipal.webp';
 
@@ -80,7 +80,7 @@ const pesoBrochure = formatoYPeso(BROCHURE);
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#14172d" />
+    <meta name="theme-color" content="#0b1424" />
 
     <meta property="og:type"         content="website" />
     <meta property="og:site_name"    content="INACONS" />
@@ -96,7 +96,9 @@ const pesoBrochure = formatoYPeso(BROCHURE);
     <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image"       content={ogImageURL} />
 
-    <Font cssVariable="--font-montserrat" preload={[{ weight: 400 }, { weight: 700 }]} />
+    <!-- Se precargan los dos pesos que pintan la primera pantalla: el titular y el texto. -->
+    <Font cssVariable="--font-manrope" preload={[{ weight: 700 }]} />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -152,49 +154,13 @@ const pesoBrochure = formatoYPeso(BROCHURE);
 
     {!minimalChrome && (
       <>
-        <div class="top-bar">
-          <div class="container">
-            <div class="top-bar-left">
-              <a class="top-bar-contact" href={`mailto:${correoVentas}`}>
-                <Icono nombre="correo" tam={14} />
-                <span>{correoVentas}</span>
-              </a>
-              <a class="top-bar-contact" href={telefono.href}>
-                <Icono nombre="telefono" tam={14} />
-                <span>{telefono.texto}</span>
-              </a>
-            </div>
-            <div class="top-bar-right">
-              <div class="top-bar-social">
-                <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" /></a>
-                <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" /></a>
-                <a href={redes.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn ${PESTANA_NUEVA}`}><Icono nombre="linkedin" /></a>
-              </div>
-              <span class="tb-sep" aria-hidden="true">|</span>
-              <div class="top-bar-links">
-                <!--
-                  Intranet y Proveedores son para colaboradores y proveedores, no
-                  para el cliente: juntos en un desplegable dejan de competir con
-                  "Contáctanos". <details> abre y cierra sin script; initAccesos()
-                  solo suma Esc y el clic fuera.
-                -->
-                <details class="top-bar-accesos">
-                  <summary class="top-bar-pill">
-                    Accesos
-                    <Icono nombre="chevron-abajo" tam={12} class="top-bar-accesos-chevron" />
-                  </summary>
-                  <ul class="top-bar-accesos-menu">
-                    <li><a href={intranet} target="_blank" rel="noopener">Intranet<PestanaNueva /></a></li>
-                    <li><a href={proveedores} target="_blank" rel="noopener">Portal de proveedores<PestanaNueva /></a></li>
-                  </ul>
-                </details>
-                <a href="/contacto/" class="top-bar-pill top-bar-pill--accent">Contáctanos</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <header class="header with-topbar" id="header">
+        <!--
+          Una sola barra. Lo que la empresa *es* va en el menú; lo que es una
+          acción (brochure, accesos, contacto) va a la derecha, fuera de él
+          (regla 8 de CLAUDE.md). Correo, teléfono y redes viven en el pie y
+          en el menú móvil.
+        -->
+        <header class="header" id="header">
           <div class="container">
             <a href="/" class="logo">
               <img src="/assets/imagenes/logos/logo_inacons_white.svg" alt="INACONS" class="logo-white" width="160" height="40" />
@@ -209,25 +175,57 @@ const pesoBrochure = formatoYPeso(BROCHURE);
                     Servicios
                     <Icono nombre="chevron-abajo" tam={12} class="nav-chevron" />
                   </a>
-                  <ul class="dropdown-menu">
-                    {servicios.map((s) => (
-                      <li>
-                        <a href={`/servicios/${s.id}/`} aria-current={actual(`/servicios/${s.id}/`)}>
-                          <Icono nombre={s.data.icono} />
-                          {s.data.titulo}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <div class="dropdown-menu">
+                    <ul class="dropdown-lista">
+                      {servicios.map((s) => (
+                        <li>
+                          <a class="dropdown-item" href={`/servicios/${s.id}/`} aria-current={actual(`/servicios/${s.id}/`)}>
+                            <span class="dropdown-item-icono"><Icono nombre={s.data.icono} /></span>
+                            <span>
+                              <span class="dropdown-item-titulo">{s.data.titulo}</span>
+                              <span class="dropdown-item-desc">{s.data.resumen}</span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="dropdown-pie">
+                      <span>Ingeniería y construcción bajo una sola gestión</span>
+                      <a class="enlace-flecha" href="/servicios/">Ver todos los servicios <Icono nombre="flecha-derecha" tam={14} /></a>
+                    </div>
+                  </div>
                 </li>
                 <li><a href="/proyectos/" aria-current={seccion('/proyectos/')}>Proyectos</a></li>
                 <li><a href="/sostenibilidad/" aria-current={actual('/sostenibilidad/')}>Sostenibilidad</a></li>
                 <li><a href="/documentos/" aria-current={actual('/documentos/')}>Cumplimiento</a></li>
               </ul>
             </nav>
-            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
-              <Icono nombre="menu" tam={24} />
-            </button>
+            <div class="header-acciones">
+              <a class="header-enlace" href={BROCHURE} target="_blank" rel="noopener" data-astro-prefetch="false">
+                <Icono nombre="descarga" tam={14} />
+                Brochure<PestanaNueva />
+              </a>
+              <!--
+                Intranet y Proveedores son para colaboradores y proveedores, no
+                para el cliente: juntos en un desplegable dejan de competir con
+                "Contáctanos". <details> abre y cierra sin script; initAccesos()
+                solo suma Esc y el clic fuera.
+              -->
+              <details class="accesos">
+                <summary class="header-enlace">
+                  Accesos
+                  <Icono nombre="chevron-abajo" tam={12} class="accesos-chevron" />
+                </summary>
+                <ul class="accesos-menu">
+                  <li><a href={intranet} target="_blank" rel="noopener">Intranet<PestanaNueva /><Icono nombre="enlace-externo" tam={14} /></a></li>
+                  <li><a href={proveedores} target="_blank" rel="noopener">Portal de proveedores<PestanaNueva /><Icono nombre="enlace-externo" tam={14} /></a></li>
+                </ul>
+              </details>
+              <a href="/contacto/" class="btn btn-accent btn-sm header-cta" aria-current={actual('/contacto/')}>Contáctanos</a>
+              <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+                <Icono nombre="menu" tam={24} />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -239,76 +237,48 @@ const pesoBrochure = formatoYPeso(BROCHURE);
                 <img src="/assets/imagenes/logos/logo_inacons_white.svg" alt="" width="160" height="40" />
               </a>
               <button type="button" class="mobile-menu-close" id="mobileMenuClose" aria-label="Cerrar menú">
-                <Icono nombre="cerrar" tam={20} />
+                <Icono nombre="cerrar" tam={24} />
               </button>
             </div>
 
             <nav class="mobile-nav" aria-label="Menú móvil">
               <ul>
-                <li>
-                  <a href="/nosotros/">
-                    <Icono nombre="maletin" />
-                    Nosotros
-                  </a>
-                </li>
+                <li><a href="/nosotros/" aria-current={seccion('/nosotros/')}>Nosotros</a></li>
                 <li class="mobile-dropdown">
                   <button type="button" class="mobile-dropdown-toggle" aria-expanded="false" aria-controls="mobile-servicios-submenu" id="mobile-servicios-btn">
-                    <Icono nombre="cuadricula" />
                     Servicios
-                    <Icono nombre="chevron-abajo" tam={14} class="mobile-dropdown-icon" />
+                    <Icono nombre="chevron-abajo" tam={20} class="mobile-dropdown-icon" />
                   </button>
                   <ul class="mobile-submenu" id="mobile-servicios-submenu" role="group" aria-labelledby="mobile-servicios-btn">
-                    {servicios.map((s) => <li><a href={`/servicios/${s.id}/`}>{s.data.titulo}</a></li>)}
+                    {servicios.map((s) => <li><a href={`/servicios/${s.id}/`} aria-current={actual(`/servicios/${s.id}/`)}>{s.data.titulo}</a></li>)}
+                    <li><a href="/servicios/">Ver todos los servicios</a></li>
                   </ul>
                 </li>
-                <li>
-                  <a href="/proyectos/">
-                    <Icono nombre="carpeta-abierta" />
-                    Proyectos
-                  </a>
-                </li>
-                <li>
-                  <a href="/sostenibilidad/">
-                    <Icono nombre="escudo" />
-                    Sostenibilidad
-                  </a>
-                </li>
-                <li>
-                  <a href="/documentos/">
-                    <Icono nombre="documento" />
-                    Cumplimiento
-                  </a>
-                </li>
-                <li>
-                  <a href="/canal-etico/">
-                    <Icono nombre="balanza" />
-                    Canal Ético
-                  </a>
-                </li>
+                <li><a href="/proyectos/" aria-current={seccion('/proyectos/')}>Proyectos</a></li>
+                <li><a href="/sostenibilidad/" aria-current={actual('/sostenibilidad/')}>Sostenibilidad</a></li>
+                <li><a href="/documentos/" aria-current={actual('/documentos/')}>Cumplimiento</a></li>
+                <li><a href="/canal-etico/" aria-current={actual('/canal-etico/')}>Canal Ético</a></li>
               </ul>
             </nav>
 
             <div class="mobile-menu-bottom">
-              <!-- El top-bar no existe en móvil: sin esto el teléfono solo estaba en el pie. -->
+              <div class="mobile-menu-actions">
+                <a href="/contacto/" class="btn btn-accent btn-block">Contáctanos <Icono nombre="flecha-derecha" tam={16} /></a>
+                <a href={BROCHURE} target="_blank" rel="noopener" class="btn btn-outline-light btn-block" data-astro-prefetch="false">Descargar brochure ({pesoBrochure})<PestanaNueva /></a>
+              </div>
+              <!-- La cabecera no lleva teléfono ni correo: sin esto, en móvil solo estaban en el pie. -->
               <div class="mobile-menu-contact">
                 <a href={telefono.href}><Icono nombre="telefono" tam={16} /> {telefono.texto}</a>
                 <a href={`mailto:${correoVentas}`}><Icono nombre="correo" tam={16} /> {correoVentas}</a>
               </div>
-              <div class="mobile-menu-actions">
-                <a href="/contacto/" class="mobile-btn-primary">Contáctanos</a>
-                <a href={BROCHURE} target="_blank" rel="noopener" class="mobile-btn-outline" data-astro-prefetch="false">Descargar brochure ({pesoBrochure})<PestanaNueva /></a>
-              </div>
-              <!-- En móvil no hay top-bar: sin esto, Intranet y Proveedores solo estaban al final del pie. -->
               <div class="mobile-menu-accesos" role="group" aria-label="Accesos">
                 <a href={intranet} target="_blank" rel="noopener">Intranet<PestanaNueva /></a>
                 <a href={proveedores} target="_blank" rel="noopener">Portal de proveedores<PestanaNueva /></a>
               </div>
-              <div class="mobile-menu-footer">
-                <div class="mobile-menu-socials">
-                  <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" tam={20} /></a>
-                  <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" tam={20} /></a>
-                  <a href={redes.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn ${PESTANA_NUEVA}`}><Icono nombre="linkedin" tam={20} /></a>
-                </div>
+              <div class="mobile-menu-socials">
+                <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" tam={20} /></a>
+                <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" tam={20} /></a>
+                <a href={redes.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn ${PESTANA_NUEVA}`}><Icono nombre="linkedin" tam={20} /></a>
               </div>
             </div>
           </div>
@@ -317,7 +287,7 @@ const pesoBrochure = formatoYPeso(BROCHURE);
     )}
 
     <!-- tabindex="-1": destino del "Saltar al contenido". Sin él, focus() sobre <main> no hace nada y el siguiente Tab vuelve al menú. -->
-    <main id="contenido" tabindex="-1" class:list={['main', { 'with-topbar': !minimalChrome }]}>
+    <main id="contenido" tabindex="-1" class="main">
       <slot />
     </main>
 
@@ -325,32 +295,37 @@ const pesoBrochure = formatoYPeso(BROCHURE);
       <>
         <footer class="footer">
           <div class="container">
+            <div class="footer-lema">
+              <p class="footer-lema-texto">
+                <span>Construimos confianza.</span>
+                <span>Innovamos espacios.</span>
+                <span>Trascendemos juntos.</span>
+              </p>
+              <a class="enlace-flecha enlace-flecha--claro" href="/contacto/">Hablemos de tu proyecto <Icono nombre="flecha-derecha" tam={16} /></a>
+            </div>
+
             <div class="footer-content">
               <div class="footer-section footer-brand">
                 <div class="footer-logo">
-                  <img src="/assets/imagenes/logos/logo_inacons_white.svg" alt="INACONS" width="160" height="40" />
+                  <img src="/assets/imagenes/logos/logo_inacons_white.svg" alt="INACONS" width="160" height="40" loading="lazy" />
                 </div>
-                <p class="footer-slogan">
-                  CONSTRUIMOS CONFIANZA<br />
-                  INNOVAMOS ESPACIOS<br />
-                  TRASCENDEMOS JUNTOS
-                </p>
+                <p class="footer-desc">{DESCRIPCION_EMPRESA}</p>
                 <div class="footer-social">
-                  <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" /></a>
-                  <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" /></a>
-                  <a href={redes.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn ${PESTANA_NUEVA}`}><Icono nombre="linkedin" /></a>
+                  <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" tam={20} /></a>
+                  <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" tam={20} /></a>
+                  <a href={redes.linkedin} target="_blank" rel="noopener" aria-label={`LinkedIn ${PESTANA_NUEVA}`}><Icono nombre="linkedin" tam={20} /></a>
                 </div>
               </div>
 
               <!-- h2 y no h3: el pie no cuelga de ninguna sección de la página, y un h3 suelto salta un nivel. -->
               <div class="footer-section">
-                <h2>Navegación</h2>
+                <h2>Empresa</h2>
                 <ul>
                   <li><a href="/nosotros/">Nosotros</a></li>
                   <li><a href="/servicios/">Servicios</a></li>
                   <li><a href="/proyectos/">Proyectos</a></li>
                   <li><a href="/sostenibilidad/">Sostenibilidad</a></li>
-                  <li><a href="/documentos/">Cumplimiento</a></li>
+                  <li><a href="/contacto/">Contacto</a></li>
                 </ul>
               </div>
 
@@ -361,26 +336,35 @@ const pesoBrochure = formatoYPeso(BROCHURE);
                 </ul>
               </div>
 
-              <div class="footer-section">
-                <h2>Contacto</h2>
+              <div class="footer-section footer-section--ancha">
+                <h2>Oficinas</h2>
+                {sedes.map((sede) => (
+                  <p class="footer-sede">
+                    <strong>{sede.nombre}</strong>
+                    <span>{sede.direccion}</span>
+                    <span>{zonaDeSede(sede)}</span>
+                  </p>
+                ))}
+                <ul class="footer-contacto">
+                  <li><a href={telefono.href}>{telefono.texto}</a></li>
+                  <li><a href={`mailto:${correoVentas}`}>{correoVentas}</a></li>
+                </ul>
+              </div>
+
+              <div class="footer-section footer-section--ancha">
+                <h2>Cumplimiento</h2>
                 <ul>
-                  <li><a href={`mailto:${correoVentas}`}><Icono nombre="correo" tam={14} /> {correoVentas}</a></li>
-                  <li><a href={telefono.href}><Icono nombre="telefono" tam={14} /> {telefono.texto}</a></li>
-                  {sedes.map((sede) => (
-                    <li>
-                      <Icono nombre="ubicacion" tam={14} />
-                      <span class="footer-sede">
-                        <strong>{sede.nombre}</strong>
-                        <span>{sede.direccion}, {sede.distrito}</span>
-                      </span>
-                    </li>
-                  ))}
+                  <li><a href="/documentos/">Certificaciones y políticas</a></li>
+                  <li><a href="/recursos/">Recursos de marca</a></li>
+                  <li><a href={intranet} target="_blank" rel="noopener">Intranet<PestanaNueva /></a></li>
+                  <li><a href={proveedores} target="_blank" rel="noopener">Portal de proveedores<PestanaNueva /></a></li>
+                  {PRIVACIDAD_PUBLICADA && <li><a href="/privacidad/">Política de privacidad</a></li>}
                 </ul>
                 <!--
                   Canal Ético va en el pie como botón y no como un enlace más en
                   una lista: tres menciones en texto plano por página no se veían.
                 -->
-                <a href="/canal-etico/" class="btn btn-accent btn-sm footer-ethics">
+                <a href="/canal-etico/" class="btn btn-outline-light btn-sm footer-ethics">
                   <Icono nombre="escudo" tam={14} />
                   Canal Ético
                 </a>
@@ -391,12 +375,7 @@ const pesoBrochure = formatoYPeso(BROCHURE);
           <div class="footer-bottom">
             <div class="container">
               <p>&copy; {new Date().getFullYear()} INACONS S.R.L. — Todos los derechos reservados.</p>
-              <div class="footer-bottom-links">
-                <a href="/documentos/">Certificaciones y políticas</a>
-                <a href={intranet} target="_blank" rel="noopener">Intranet<PestanaNueva /></a>
-                <a href={proveedores} target="_blank" rel="noopener">Portal de proveedores<PestanaNueva /></a>
-                {PRIVACIDAD_PUBLICADA && <a href="/privacidad/">Política de privacidad</a>}
-              </div>
+              <p>Ingeniería y construcción · Lima y Huancayo, Perú</p>
             </div>
           </div>
         </footer>

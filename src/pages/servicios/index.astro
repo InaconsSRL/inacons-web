@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageHero from '../../components/PageHero.astro';
-import MediaCard from '../../components/MediaCard.astro';
+import Icono from '../../components/Icono.astro';
 
 import { serviciosPorOrden } from '../../lib/servicios';
 import imagenHero from '../../assets/imagenes/image_infraestructura.webp';
@@ -11,6 +11,14 @@ import imagenControl from '../../assets/imagenes/tecnologia_control.jpg';
 import imagenBim from '../../assets/imagenes/tecnologia_bim.jpg';
 
 const servicios = await serviciosPorOrden();
+const dosCifras = (n: number) => String(n).padStart(2, '0');
+
+const etapas = [
+  { titulo: 'Descubrimiento', texto: 'Analizamos a fondo las necesidades del proyecto, realizamos estudios de factibilidad y evaluamos todos los aspectos técnicos y normativos.' },
+  { titulo: 'Planificación y diseño', texto: 'Desarrollamos planos detallados, cronogramas de trabajo y especificaciones técnicas, y compatibilizamos las especialidades antes de ejecutar.' },
+  { titulo: 'Ejecución', texto: 'Implementamos el proyecto con equipos especializados, supervisión constante y control de calidad en cada etapa, bajo nuestro sistema de gestión certificado.' },
+  { titulo: 'Entrega y seguimiento', texto: 'Realizamos pruebas finales, entregamos la obra en funcionamiento y te acompañamos después de la entrega.' },
+];
 ---
 
 <BaseLayout title="Servicios de ingeniería y construcción | INACONS" description="Obras civiles, infraestructura, electromecánica, minería, paisajismo y consultoría para los sectores público y privado, desde Lima y Huancayo.">
@@ -23,11 +31,14 @@ const servicios = await serviciosPorOrden();
     current="Servicios"
   />
 
-  <!-- GRID DE SERVICIOS -->
-  <section class="sec sec--muted">
+  <!--
+    LÍNEAS DE SERVICIO — una fila por línea, foto y texto alternando de lado.
+    Seis tarjetas iguales en rejilla no decían cuál es cuál; aquí cada línea
+    tiene su foto grande, su descripción y sus primeras especialidades.
+  -->
+  <section class="sec sec--white">
     <div class="container">
-
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Lo que hacemos</p>
         <h2 class="sh-title">Nuestros servicios</h2>
         <p class="sh-desc">
@@ -35,61 +46,53 @@ const servicios = await serviciosPorOrden();
         </p>
       </div>
 
-      <div class="cards-row">
-        {servicios.map((s) => (
-          <MediaCard
-            href={`/servicios/${s.id}/`}
-            image={s.data.imagen}
-            alt=""
-            title={s.data.titulo}
-            desc={s.data.descripcion}
-            cta="Ver más"
-            ratio="1/1"
-            ratioMobile="4/3"
-          />
+      <div class="lineas">
+        {servicios.map((s, i) => (
+          <article class="linea">
+            <a class="linea-foto" href={`/servicios/${s.id}/`} tabindex="-1" aria-hidden="true" data-aos="revelar">
+              <Image quality={72} src={s.data.imagen} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 56vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+            </a>
+            <div class="linea-texto" data-aos="fade-up" data-aos-delay="100">
+              <p class="linea-num" aria-hidden="true">{dosCifras(i + 1)} <span>/ {dosCifras(servicios.length)}</span></p>
+              <h3 class="linea-titulo">{s.data.titulo}</h3>
+              <p class="linea-desc">{s.data.descripcion}</p>
+              {s.data.especialidades && (
+                <ul class="linea-lista">
+                  {s.data.especialidades.slice(0, 4).map((e) => <li>{e}</li>)}
+                </ul>
+              )}
+              <a class="enlace-flecha" href={`/servicios/${s.id}/`}>Ver {s.data.titulo} <Icono nombre="flecha-derecha" tam={14} /></a>
+            </div>
+          </article>
         ))}
       </div>
-
     </div>
   </section>
 
   <!-- PROCESO -->
-  <section class="sec sec--white">
+  <section class="sec sec--dark sec--plano">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Nuestro proceso</p>
         <h2 class="sh-title">Metodología de trabajo</h2>
         <p class="sh-desc">Cada proyecto sigue cuatro etapas, con control de calidad y de plazos en cada una.</p>
       </div>
-      <div class="process-grid">
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="80">
-          <div class="feature-num" aria-hidden="true">01</div>
-          <h3 class="feature-title">Descubrimiento</h3>
-          <p class="feature-desc">Analizamos a fondo las necesidades del proyecto, realizamos estudios de factibilidad y evaluamos todos los aspectos técnicos y normativos.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="160">
-          <div class="feature-num" aria-hidden="true">02</div>
-          <h3 class="feature-title">Planificación y diseño</h3>
-          <p class="feature-desc">Desarrollamos planos detallados, cronogramas de trabajo y especificaciones técnicas, y compatibilizamos las especialidades antes de ejecutar.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="240">
-          <div class="feature-num" aria-hidden="true">03</div>
-          <h3 class="feature-title">Ejecución</h3>
-          <p class="feature-desc">Implementamos el proyecto con equipos especializados, supervisión constante y control de calidad en cada etapa, bajo nuestro sistema de gestión certificado.</p>
-        </div>
-        <div class="feature-item feature-item--card" data-aos="fade-up" data-aos-delay="320">
-          <div class="feature-num" aria-hidden="true">04</div>
-          <h3 class="feature-title">Entrega y seguimiento</h3>
-          <p class="feature-desc">Realizamos pruebas finales, entregamos la obra en funcionamiento y te acompañamos después de la entrega.</p>
-        </div>
-      </div>
+      <ol class="etapas">
+        {etapas.map((e, i) => (
+          <li class="etapa" data-aos="fade-up" data-aos-delay={i * 80}>
+            <span class="etapa-num" aria-hidden="true">{dosCifras(i + 1)}</span>
+            <h3 class="etapa-titulo">{e.titulo}</h3>
+            <p class="etapa-texto">{e.texto}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
   <!-- TECNOLOGÍA -->
   <section class="sec sec--muted">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Tecnología</p>
         <h2 class="sh-title">Innovación aplicada a cada proyecto</h2>
         <p class="sh-desc">Herramientas digitales para reducir errores en obra y darte información confiable de tu proyecto.</p>
@@ -133,35 +136,99 @@ const servicios = await serviciosPorOrden();
 </BaseLayout>
 
 <style>
-  /* Proceso */
-  .process-grid {
+  /* Líneas de servicio */
+  .lineas { display: grid; gap: var(--sp-l4); }
+  .linea {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--sp-1);
-    margin-top: var(--sp-l2);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: center;
+  }
+  .linea-foto {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--c-border);
+  }
+  .linea-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow); }
+  .linea-foto:hover img { transform: scale(1.04); }
+  .linea-texto { grid-column: 8 / -1; grid-row: 1; padding-left: var(--sp-6); }
+  .linea:nth-child(even) .linea-foto { grid-column: 6 / -1; }
+  .linea:nth-child(even) .linea-texto { grid-column: 1 / span 5; padding: 0 var(--sp-6) 0 0; }
+  .linea-num {
+    margin-bottom: var(--sp-5);
+    padding-bottom: var(--sp-3);
+    border-bottom: 1px solid var(--c-border);
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--ls-ui);
+    color: var(--c-accent-ink);
+  }
+  .linea-num span { font-weight: var(--fw-semibold); color: var(--c-text-muted); }
+  .linea-titulo { margin-bottom: var(--sp-4); font-size: var(--fs-2xl); overflow-wrap: break-word; line-height: 1.05; text-wrap: balance; }
+  .linea-desc { margin-bottom: var(--sp-5); font-size: var(--fs-md); line-height: 1.65; color: var(--c-text-body); }
+  .linea-lista { margin-bottom: var(--sp-6); }
+  .linea-lista li {
+    position: relative;
+    padding: var(--sp-2) 0 var(--sp-2) var(--sp-5);
+    font-size: var(--fs-base);
+    color: var(--c-text-muted);
+  }
+  .linea-lista li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--sp-2) + 0.7em);
+    width: var(--sp-3);
+    height: 1px;
+    background: var(--c-accent);
   }
 
-  /*  Sobre una sección blanca las tarjetas se despegan mejor en plomo.
-      Es una decisión de contexto de esta página, no otra tarjeta. */
-  .process-grid .feature-item--card { background: var(--c-bg-muted); }
-
+  /* Proceso: cuatro etapas unidas por un filete, como una línea de tiempo. */
+  .etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-l1) var(--grid-gap); }
+  .etapa { position: relative; padding-top: var(--sp-6); border-top: 1px solid var(--c-border-dark-strong); }
+  .etapa::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: var(--sp-l2);
+    height: 1px;
+    background: var(--c-accent);
+  }
+  .etapa-num {
+    display: block;
+    margin-bottom: var(--sp-l1);
+    font-family: var(--font-display);
+    font-size: var(--fs-display);
+    font-weight: var(--fw-bold);
+    line-height: 1;
+    letter-spacing: var(--ls-tight);
+    color: var(--c-text-white);
+  }
+  .etapa-titulo { margin-bottom: var(--sp-3); font-size: var(--fs-xl); color: var(--c-text-white); }
+  .etapa-texto { font-size: var(--fs-base); line-height: 1.65; color: var(--c-on-dark-2); }
 
   /* Tecnología */
   .tech-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--sp-1);
-    margin-top: var(--sp-l2);
+    gap: var(--grid-gap);
   }
-
   .tech-card {
     background: var(--c-bg-white);
-    border: 1px solid var(--c-border-light);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
     overflow: hidden;
   }
 
   .tech-img {
-    height: 260px;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
   }
 
@@ -189,11 +256,16 @@ const servicios = await serviciosPorOrden();
   }
 
   @media (max-width: 1023.98px) {
-    .process-grid { grid-template-columns: repeat(2, 1fr); }
+    .lineas { gap: var(--sp-l3); }
+    .linea { display: block; }
+    .linea-texto,
+    .linea:nth-child(even) .linea-texto { padding: 0; }
+    .linea-foto { margin-bottom: var(--sp-6); }
+    .etapas { grid-template-columns: repeat(2, 1fr); }
     .tech-grid { grid-template-columns: 1fr; }
   }
-
   @media (max-width: 639.98px) {
-    .process-grid { grid-template-columns: 1fr; }
+    .etapas { grid-template-columns: 1fr; }
+    .etapa-num { margin-bottom: var(--sp-5); }
   }
 </style>

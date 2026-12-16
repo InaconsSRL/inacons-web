@@ -86,9 +86,9 @@ tecleado en minúsculas funcione. Son 302 a propósito: el sistema nuevo de QR t
 del JavaScript público. Credenciales (FTP) solo en los secrets de GitHub.
 
 **8. `/contacto/` no va en el menubar principal.** El menú nombra lo que la empresa
-*es*; contactar es una acción. Vive en la píldora del top-bar, en el menú móvil y en el
-pie. Como el top-bar se oculta al primer píxel de scroll, **toda página de cara al cliente
-cierra con `<CtaBand>`**.
+*es*; contactar es una acción. Vive como botón a la derecha de la cabecera (fuera del
+`<nav>`, junto a Brochure y Accesos), en el menú móvil y en el pie. Como la cabecera se
+aparta al bajar, **toda página de cara al cliente cierra con `<CtaBand>`**.
 
 ## Convenciones
 
@@ -103,8 +103,12 @@ cierra con `<CtaBand>`**.
 
 ## Referencia de diseño
 
-**Bechtel** (bechtel.com): secciones claro/oscuro alternadas, tipografía grande y bold,
-imágenes dramáticas, KPIs integrados en el layout.
+Grandes constructoras (**Bechtel**, ACCIONA, Ferrovial, Skanska): secciones claro/oscuro
+alternadas, tipografía grande, fotografía protagonista y KPIs integrados en el layout. La
+identidad propia es la de un plano de obra: retícula de doce columnas, filetes finos,
+numeración técnica y marcas de esquina (ver [docs/arquitectura.md](docs/arquitectura.md#css)).
+Titulares en Manrope y en caja normal, texto en Inter; el naranja, solo para la acción
+principal, los filetes y los números.
 
 ## Documentación
 

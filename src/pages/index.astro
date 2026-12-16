@@ -4,21 +4,23 @@ import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import MediaCard from '../components/MediaCard.astro';
+import ObraCard from '../components/ObraCard.astro';
 import Icono from '../components/Icono.astro';
-import { serviciosPorMenu } from '../lib/servicios';
 import PestanaNueva from '../components/PestanaNueva.astro';
+import { serviciosPorMenu } from '../lib/servicios';
 import { formatoYPeso } from '../lib/archivos';
-import { ANIOS_EXPERIENCIA, BROCHURE, CIFRAS, NORMAS_ISO, PROYECTOS_POR_CIUDAD } from '../data/empresa';
+import { ANIOS_EXPERIENCIA, BROCHURE, CIFRAS, CONTACTO, NORMAS_ISO, PROYECTOS_POR_CIUDAD } from '../data/empresa';
 import imagenHero from '../assets/imagenes/image_heroprincipal.webp';
 import imagenNosotros from '../assets/imagenes/image_nosotros.webp';
+import imagenEquipo from '../assets/imagenes/about_team.webp';
+import imagenSostenibilidad from '../assets/imagenes/sostenibilidad.webp';
 
 const servicios = await serviciosPorMenu();
 
 const destacados = (await getCollection('proyectos'))
   .filter((p) => p.data.destacado)
   .sort((a, b) => (a.data.orden ?? 99) - (b.data.orden ?? 99))
-  .slice(0, 3);
+  .slice(0, 4);
 
 const LOGOS = import.meta.glob<{ default: ImageMetadata }>('../assets/imagenes/clientes/*', { eager: true });
 const logo = (archivo: string) => LOGOS[`../assets/imagenes/clientes/${archivo}`].default;
@@ -37,7 +39,9 @@ const CLIENTES: { nombre: string; imagen?: ImageMetadata }[] = [
   { nombre: 'Luz del Sur',            imagen: logo('cliente_luzdelsur.png') },
 ];
 
-const cifrasHero = [CIFRAS.experiencia, CIFRAS.superficie, CIFRAS.inversion, CIFRAS.trabajadores];
+// Las cuatro cifras del brochure (regla 5): el valor, el prefijo y el rótulo
+// salen de CIFRAS y de ningún otro sitio.
+const cifras = [CIFRAS.experiencia, CIFRAS.superficie, CIFRAS.inversion, CIFRAS.trabajadores];
 const pesoBrochure = formatoYPeso(BROCHURE);
 
 const certificaciones = (await getCollection('certificaciones'))
@@ -47,13 +51,25 @@ const certificaciones = (await getCollection('certificaciones'))
 // Escrito a mano, el próximo servicio que se agregue deja la frase mintiendo.
 const EN_LETRAS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 const enLetras = (n: number) => EN_LETRAS[n] ?? String(n);
-const lineasDeServicio = enLetras(servicios.length);
+const mayuscula = (t: string) => t[0].toUpperCase() + t.slice(1);
+const dosCifras = (n: number) => String(n).padStart(2, '0');
 
 // Largo de cada barra de "Proyectos por ciudad", relativo a la ciudad con más
 // obra. Es una proporción para dibujar, no una cifra nueva: en pantalla solo
 // se leen las del brochure.
 const maximoPorCiudad = Math.max(...PROYECTOS_POR_CIUDAD.map((c) => c.proyectos));
 const ciudadesMapa = JSON.stringify(PROYECTOS_POR_CIUDAD.map(({ idMapa, peso }) => ({ idMapa, peso })));
+
+const ciudadesSedes = CONTACTO.sedes.map((s) => s.ciudad).join(' y ');
+// Lo que distingue a la empresa, con lo que el sitio ya documenta: las normas
+// (colección certificaciones), la metodología (fichas de servicio), los
+// sectores (clientes del brochure) y las sedes (empresa.ts). Nada nuevo.
+const diferenciadores = [
+  { titulo: 'Gestión certificada', texto: `${mayuscula(enLetras(NORMAS_ISO.valor))} normas ISO en un solo sistema: calidad, ambiente, seguridad y antisoborno.` },
+  { titulo: 'Metodología BIM', texto: 'Supervisión inteligente y gobernanza de datos durante la ejecución.' },
+  { titulo: 'Sector público y privado', texto: 'Energía, saneamiento, minería, industria e inmobiliarias.' },
+  { titulo: `Oficinas en ${ciudadesSedes}`, texto: 'Sedes en la costa y en la sierra central del país.' },
+];
 ---
 
 <BaseLayout
@@ -61,22 +77,20 @@ const ciudadesMapa = JSON.stringify(PROYECTOS_POR_CIUDAD.map(({ idMapa, peso }) 
   description={`Empresa constructora peruana con más de ${ANIOS_EXPERIENCIA} años en obras civiles, infraestructura, electromecánica, minería y consultoría. Oficinas en Lima y Huancayo.`}
 >
 <style slot="head">
-    /* ── HERO ── */
+    /* ══ 01 · HERO ═══════════════════════════════════════════════
+       Una foto de obra a pantalla casi completa y, abajo a la izquierda, el
+       mensaje. 92svh y no 100: asoma el borde de la banda de cifras, que
+       dice que la página sigue. */
     .home-hero {
       position: relative;
-      width: 100%;
-      height: 100vh;
-      min-height: 620px;
+      isolation: isolate;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: clamp(600px, 92svh, 1080px);
       overflow: hidden;
-    }
-    /*  El top-bar y el header son fixed (112 px a partir de 768) y el hero ocupa
-        toda la pantalla por detrás. Sin este espacio, el contenido centrado en
-        100vh se montaba bajo la cabecera con ventanas de 720 px de alto: el
-        eyebrow quedaba 31 px metido bajo el borde del header. */
-    @media (min-width: 768px) {
-      .home-hero { padding-top: var(--sp-l4); }
+      background: var(--c-deep);
+      color: var(--c-text-white);
     }
     /*  El póster es un <img> y no el atributo poster del vídeo: así sale con
         srcset (en móvil baja 768 px y no 1920) y es la imagen LCP del home, con
@@ -86,424 +100,599 @@ const ciudadesMapa = JSON.stringify(PROYECTOS_POR_CIUDAD.map(({ idMapa, peso }) 
     .hero-video {
       position: absolute;
       inset: 0;
+      z-index: -2;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 0;
     }
+    .hero-poster { animation: hero-asentar 1600ms var(--ease-salida) both; }
+    /*  Tres velos, cada uno con un trabajo: arriba, para que la cabecera se
+        lea en blanco; a la izquierda, la columna del texto; abajo, la base
+        donde apoyan el lema y el borde con la banda de cifras. El centro y la
+        derecha de la foto quedan casi limpios: la obra se ve. */
     .hero-overlay {
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: -1;
       background:
-        linear-gradient(to bottom, color-mix(in srgb, var(--c-primary) 20%, transparent) 0%, color-mix(in srgb, var(--c-primary) 82%, transparent) 100%),
-        linear-gradient(110deg, color-mix(in srgb, var(--c-primary) 78%, transparent) 0%, color-mix(in srgb, var(--c-secondary) 30%, transparent) 60%, transparent 100%);
+        linear-gradient(to bottom, color-mix(in srgb, var(--c-deep) 70%, transparent) 0%, transparent 26%),
+        linear-gradient(to top, var(--c-deep) 0%, color-mix(in srgb, var(--c-deep) 62%, transparent) 30%, transparent 68%),
+        linear-gradient(95deg, color-mix(in srgb, var(--c-deep) 78%, transparent) 0%, color-mix(in srgb, var(--c-deep) 38%, transparent) 46%, transparent 78%);
     }
-    /*  El velo llegaba al 92% y la foto de obra casi no se veía, que es lo
-        que da el "imágenes dramáticas" de la referencia. El texto va a la
-        izquierda y abajo, donde el velo sigue siendo más denso. */
-    /*  Todo en una columna: mensaje y, debajo, las cifras en banda. Al costado
-        competían con el titular por el ancho y lo obligaban a partirse antes de
-        tiempo; en banda el titular puede crecer (--fs-hero) y las cifras quedan
-        integradas en el layout y no flotando junto a él. */
     .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 1200px;
       width: 100%;
+      max-width: var(--container);
       margin: 0 auto;
-      padding: 0 var(--sp-l1);
-      display: flex;
-      flex-direction: column;
-      gap: var(--sp-l1);
+      padding: calc(var(--header-h) + var(--sp-l2)) var(--gutter) var(--sp-l2);
     }
-    .hero-main { min-width: 0; }
-    .hero-stats { width: 100%; }
-    /*  La banda del sistema da 24 px arriba y abajo a cada cifra; en el hero,
-        que tiene que caber en una pantalla de 720 px, bastan 20. */
-    .hero-stat { padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
-
-    .home-hero h1 {
-      font-family: var(--font-ui);
-      font-size: var(--fs-hero);
-      font-weight: var(--fw-semibold);
-      text-transform: uppercase;
-      line-height: 1.1;
-      margin-bottom: var(--sp-6);
-      display: flex;
-      flex-direction: column;
-      gap: var(--sp-2);
-      letter-spacing: var(--ls-tight);
-    }
-    .hero-line {
-      display: flex;
-      align-items: baseline;
-      gap: var(--sp-3);
-      flex-wrap: wrap;
-    }
-    .word.fixed   { color: var(--c-on-dark-2); font-weight: var(--fw-normal); letter-spacing: var(--ls-wide); }
-    .word.highlight { color: var(--c-text-white); font-weight: var(--fw-display); letter-spacing: var(--ls-tight); }
-    /* Ghost reserva el espacio final desde el inicio — sin CLS */
-    .word.typewriter {
-      position: relative;
-      display: inline-block;
-    }
-    .tw-ghost {
-      user-select: none;
-      pointer-events: none;
-    }
-    /*  El fantasma solo se oculta con JavaScript, que escribe encima. Si
-        main.ts no llega a correr (initTypewriter pone .tw-listo en <html>), a
-        los 5 s vuelve a verse: antes el titular quedaba "CONSTRUIMOS ___". Si
-        el script corre, el texto escrito queda justo encima del fantasma, así
-        que el respaldo no cambia nada a la vista. Al imprimir, siempre. */
-    html.js .tw-ghost { visibility: hidden; }
-    html.js:not(.tw-listo) .tw-ghost { animation: tw-respaldo 0s 5s forwards; }
-    @keyframes tw-respaldo { to { visibility: visible; } }
-    @media print {
-      html.js .tw-ghost { visibility: visible; animation: none; }
-      .tw-typed { display: none; }
-    }
-    .tw-typed {
-      position: absolute;
-      left: 0;
-      top: 0;
-      white-space: nowrap;
-      color: inherit;
-    }
-    /* @keyframes blink vive en design-system.css */
-    .word.typewriter.typing .tw-typed::after {
-      content: '|';
-      color: var(--c-on-dark-3);
-      animation: blink .5s infinite;
-      margin-left: 2px;
-    }
-    .hero-desc {
-      font-size: var(--fs-lg);
-      color: var(--c-on-dark-2);
-      margin-bottom: var(--sp-6);
-      max-width: 560px;
-      font-weight: var(--fw-normal);
-      letter-spacing: var(--ls-wide);
-    }
-    .hero-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
-
-    /* ── ABOUT (Bechtel-style 2-col) ── */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--sp-l4);
-      align-items: center;
-    }
-    .about-img-frame {
-      height: 540px;
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .about-img-frame img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-    }
-    .about-content { display: flex; flex-direction: column; }
-    .about-body-text {
-      font-size: var(--fs-md);
-      color: var(--c-text-body);
-      line-height: 1.78;
-      margin: 0 0 var(--sp-3);
-    }
-    /* ── CLIENTES ──
-        Van justo después del hero: son la prueba más fuerte que tiene el
-        home, y al final de la página casi nadie llegaba a verlos. Por eso
-        la sección es más baja que las demás: una franja, no un capítulo. */
-    .clientes-sec { padding: var(--sp-l2) 0; }
-    .clientes-sec .sh { margin-bottom: var(--sp-6); }
-    .clientes-sec .sh-title { font-size: var(--fs-2xl); }
-
-    /* ── CLIENTES SCROLL ── */
-    .clients-track-wrap {
-      overflow: hidden;
-      /* #000 no es un color de marca: en una máscara solo cuenta el canal alfa,
-         así que cualquier color opaco da el mismo desvanecido en los bordes. */
-      mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-    }
-    /* @keyframes clientsScroll vive en design-system.css */
-    .clients-track {
-      display: flex;
-      width: max-content;
-      animation: clientsScroll 30s linear infinite;
-    }
-    .clients-track:hover { animation-play-state: paused; }
-    /*  Los logos van en gris donde el hover puede devolverles el color; en
-        táctil no hay hover, así que se muestran a color de entrada. */
-    .client-logo-item {
-      flex: 0 0 158px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--sp-4) var(--sp-5);
-      border-right: 1px solid var(--c-border-light);
-      filter: grayscale(100%);
-      opacity: 0.85;
-      transition: filter var(--t), opacity var(--t);
-    }
-    .client-logo-item:hover { filter: grayscale(0%); opacity: 1; }
-
-    @media (hover: none) {
-      .client-logo-item { filter: none; opacity: 1; }
-    }
-
-    /*  Pausa del carrusel — WCAG 2.2.2: un movimiento automático de más de 5 s
-        tiene que poder detenerse por teclado y en táctil, no solo con hover. */
-    .clients-controls {
-      display: flex;
-      justify-content: center;
-      margin-top: var(--sp-5);
-    }
-
-    .client-logo-item img { max-height: 40px; max-width: 108px; object-fit: contain; }
-    .client-logo-nombre {
-      font-size: var(--fs-sm);
-      font-weight: var(--fw-bold);
-      color: var(--c-text-heading);
-      text-align: center;
-      line-height: 1.2;
-    }
-
-    /* ── EYEBROW ── */
     .hero-eyebrow {
-      font-size: var(--fs-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-6);
+      font-size: var(--fs-sm);
       font-weight: var(--fw-semibold);
       letter-spacing: var(--ls-label);
       text-transform: uppercase;
-      color: var(--c-accent);
-      margin-bottom: var(--sp-5);
-      display: flex;
-      align-items: center;
-      gap: var(--sp-2);
+      color: var(--c-on-dark-1);
     }
     .hero-eyebrow::before {
       content: '';
-      display: inline-block;
-      width: 28px;
-      height: 1.5px;
+      width: var(--sp-l2);
+      height: 1px;
       background: var(--c-accent);
       flex-shrink: 0;
     }
+    .hero-title {
+      max-width: 15ch;
+      margin-bottom: var(--sp-6);
+      font-size: var(--fs-hero);
+      font-weight: var(--fw-bold);
+      line-height: 1;
+      letter-spacing: -0.035em;
+      color: var(--c-text-white);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+    .hero-desc {
+      max-width: 54ch;
+      margin-bottom: var(--sp-7);
+      font-size: var(--fs-lg);
+      line-height: 1.6;
+      color: var(--c-on-dark-1);
+    }
+    .hero-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
 
-    /* ── SCROLL HINT ── */
-    .scroll-hint {
+    /*  Entrada del mensaje: cada pieza sube 20px mientras aparece, una tras
+        otra. Es CSS puro (el keyframe vive en design-system.css): sin
+        JavaScript el titular llega igual, y nunca espera a un script. */
+    .hero-entra { animation: entrada-subir 900ms var(--ease-salida) both; animation-delay: var(--d, 0ms); }
+
+    /*  Pie del hero: el lema institucional a la izquierda y, a la derecha, el
+        indicador de scroll y la pausa del vídeo. */
+    .hero-pie {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }
+    .hero-pie-fila {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-6);
+      min-height: 72px;
+      border-top: 1px solid var(--c-border-dark-strong);
+    }
+    .hero-lema {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-1) var(--sp-5);
+      margin: 0;
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      letter-spacing: var(--ls-ui);
+      text-transform: uppercase;
+      color: var(--c-on-dark-2);
+    }
+    .hero-lema span + span::before {
+      content: '';
+      display: inline-block;
+      width: var(--sp-1);
+      height: var(--sp-1);
+      margin-right: var(--sp-5);
+      vertical-align: middle;
+      background: var(--c-accent);
+    }
+    .hero-controles { display: flex; align-items: center; gap: var(--sp-5); flex-shrink: 0; }
+    .hero-scroll {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-height: 44px;
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      color: var(--c-on-dark-2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .hero-scroll:hover { color: var(--c-text-white); }
+    /*  Una línea por la que baja un trazo: indica "sigue" sin rebotar. */
+    .hero-scroll-linea {
+      position: relative;
+      width: 1px;
+      height: var(--sp-7);
+      background: var(--c-border-dark-strong);
+      overflow: hidden;
+    }
+    .hero-scroll-linea::after {
+      content: '';
       position: absolute;
-      bottom: var(--sp-l1);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
-      color: var(--c-on-dark-3);
-      animation: scrollBounce 1.8s ease-in-out infinite;
-      cursor: pointer;
+      inset: 0;
+      background: var(--c-accent);
+      animation: hero-bajar 2200ms var(--ease-salida) infinite;
     }
-    @keyframes scrollBounce {
-      0%, 100% { transform: translateX(-50%) translateY(0);   opacity: 0.55; }
-      50%       { transform: translateX(-50%) translateY(8px); opacity: 0.90; }
+    @keyframes hero-bajar {
+      0%   { transform: translateY(-100%); }
+      60%, 100% { transform: translateY(100%); }
     }
 
-    /* ── PAUSA VIDEO ── */
-    .hero-pause-btn {
+    /* ══ 02 · CIFRAS ═════════════════════════════════════════════ */
+    .cifras { padding: 0; }
+    .cifras-lista {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 0;
+    }
+    .cifra {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      gap: var(--sp-3);
+      padding: var(--sp-l3) var(--sp-7) var(--sp-l3);
+      border-left: 1px solid var(--c-border-dark);
+    }
+    .cifra:first-child { padding-left: 0; border-left: none; }
+    .cifra-valor {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-2);
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-cifra);
+      font-weight: var(--fw-bold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      color: var(--c-text-white);
+      white-space: nowrap;
+    }
+    .cifra-sufijo {
+      font-size: 0.36em;
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0;
+      color: var(--c-accent);
+    }
+    .cifra-rotulo {
+      font-size: var(--fs-base);
+      line-height: 1.4;
+      color: var(--c-on-dark-2);
+    }
+
+    /* ══ 03 · INSTITUCIONAL ══════════════════════════════════════
+       Asimétrica: la foto ocupa seis columnas y sube por encima del texto;
+       una segunda foto, más chica, se monta sobre su esquina. Las marcas de
+       esquina son las de un plano: acotan la imagen sin enmarcarla. */
+    .inst-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: center;
+    }
+    .inst-fotos {
+      grid-column: 1 / span 6;
+      position: relative;
+      padding: 0 var(--sp-l2) var(--sp-l3) 0;
+    }
+    .inst-foto-principal { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); }
+    .inst-foto-principal img,
+    .inst-foto-detalle img { width: 100%; height: 100%; object-fit: cover; }
+    .inst-foto-detalle {
       position: absolute;
-      right: var(--sp-l1);
-      bottom: var(--sp-l1);
-      z-index: 4;
+      right: 0;
+      bottom: 0;
+      width: 46%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: var(--sp-2) solid var(--c-bg-white);
     }
-
-    /* Accesibilidad: todo lo que se mueve solo, quieto. Bloque unico. */
-    /*  Quieto, el carrusel recortaba la fila y los últimos logos no se veían
-        nunca: sin movimiento, la lista se acomoda en varias filas, sin la
-        copia del bucle y sin el botón de pausa, que ya no tiene qué pausar. */
-    @media (prefers-reduced-motion: reduce) {
-      .scroll-hint   { animation: none; opacity: 0.55; }
-      .clients-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
-      .client-logo-item[aria-hidden="true"],
-      .clients-controls { display: none; }
+    .inst-marca {
+      position: absolute;
+      width: var(--sp-6);
+      height: var(--sp-6);
+      border: 0 solid var(--c-accent);
     }
-
-    /* ── SERVICES SHOWCASE ── */
-    /*  El fondo oscuro y los .sh-* sobre oscuro los pone .sec--dark. El ancho
-        de las tarjetas lo pone .cards-row del sistema: sus hijos son MediaCard
-        y un selector de esta página no los alcanzaría (regla 1). Servicios y
-        proyectos comparten ancho de columna y proporción para medir igual. */
-    .services-showcase {
-      padding: var(--section-py) 0;
+    .inst-marca--a { top: calc(-1 * var(--sp-4)); left: calc(-1 * var(--sp-4)); border-top-width: 1px; border-left-width: 1px; }
+    .inst-marca--b { top: calc(-1 * var(--sp-4)); right: calc(var(--sp-l2) - var(--sp-4)); border-top-width: 1px; border-right-width: 1px; }
+    .inst-texto { grid-column: 8 / -1; }
+    .inst-titulo span { display: block; }
+    .inst-titulo span + span { color: var(--c-secondary); }
+    .inst-parrafo {
+      font-size: var(--fs-md);
+      line-height: 1.7;
+      color: var(--c-text-body);
+      max-width: 56ch;
     }
-
-    .cards-row { margin-top: var(--sp-l2); }
-    .services-grid { background: var(--c-surface-dark-2); }
-
-    /* ── PROYECTOS DESTACADOS ── */
-    .projects-showcase {
-      padding: var(--section-py) 0;
-    }
-
-    /* ── COVERAGE MAP ── */
-    .coverage-grid {
+    .inst-lista {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: var(--sp-l3);
-      align-items: center;
+      gap: 0 var(--sp-7);
+      margin: var(--sp-7) 0;
+      border-top: 1px solid var(--c-border);
     }
-    /* Mapa SVG interactivo por departamentos */
-    .map-wrap {
+    .inst-item { padding: var(--sp-5) 0; border-bottom: 1px solid var(--c-border); }
+    .inst-item-titulo {
+      display: block;
+      margin-bottom: var(--sp-1);
+      font-family: var(--font-display);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-bold);
+      color: var(--c-text-heading);
+    }
+    .inst-item-texto { font-size: var(--fs-base); line-height: 1.55; color: var(--c-text-muted); }
+    .inst-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-7); }
+
+    /* ══ 04 · SERVICIOS ══════════════════════════════════════════
+       Explorador: la lista numerada a la izquierda y, a la derecha, la foto
+       de la línea sobre la que está el cursor o el foco. Cada foto vive
+       dentro de su enlace y se posiciona contra el contenedor: no hace
+       falta JavaScript, y en móvil la misma foto baja a su fila. */
+    .svc-explorador { position: relative; }
+    .svc-lista {
+      width: calc((100% - var(--grid-gap)) * 5 / 12);
+      border-top: 1px solid var(--c-border-dark-strong);
+    }
+    .svc {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: var(--sp-5);
+      align-items: baseline;
+      padding: var(--sp-6) 0;
+      border-bottom: 1px solid var(--c-border-dark-strong);
+      text-decoration: none;
+      color: var(--c-on-dark-2);
+      transition: padding var(--t), color var(--t);
+    }
+    .svc-num {
+      font-family: var(--font-display);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--ls-ui);
+      color: var(--c-accent);
+    }
+    .svc-titulo {
+      margin: 0;
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-semibold);
+      line-height: 1.1;
+      color: var(--c-on-dark-1);
+      transition: color var(--t);
+    }
+    .svc-resumen {
+      grid-column: 2;
+      margin: var(--sp-2) 0 0;
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      color: var(--c-on-dark-3);
+    }
+    .svc-flecha {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: center;
       display: flex;
-      justify-content: center;
+      color: var(--c-on-dark-3);
+      transition: transform var(--t), color var(--t);
+    }
+    .svc:hover,
+    .svc:focus-visible { padding-left: var(--sp-3); }
+    .svc:hover .svc-titulo,
+    .svc:focus-visible .svc-titulo { color: var(--c-text-white); }
+    .svc:hover .svc-flecha,
+    .svc:focus-visible .svc-flecha { transform: translateX(4px); color: var(--c-accent); }
+    /*  La primera foto está siempre debajo (opacidad 1): al pasar el cursor
+        por otra línea, su foto se funde encima. Así el panel nunca queda
+        vacío, ni al entrar ni entre dos líneas. */
+    .svc-foto {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: calc((100% - var(--grid-gap)) * 7 / 12);
+      height: 100%;
+      object-fit: cover;
+      border-radius: var(--radius);
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 600ms var(--ease-salida), transform var(--t-slow);
+    }
+    .svc-fila:first-child .svc-foto { opacity: 1; transform: none; }
+    .svc:hover .svc-foto,
+    .svc:focus-visible .svc-foto { opacity: 1; transform: none; z-index: 1; }
+
+    /* ══ 06 · PRESENCIA NACIONAL ═════════════════════════════════ */
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
       align-items: center;
     }
-    #peruMapContainer {
-      width: 100%;
-      max-width: 340px;
-    }
-    /* El SVG se inyecta vía JS — su tamaño, su sombra y el resaltado del
-       departamento van con element.style en main.ts, no acá: Astro le pega
-       data-astro-cid a este selector pero el SVG inyectado nunca lo lleva,
-       así que una regla acá nunca engancha. */
+    .coverage-texto { grid-column: 1 / span 6; }
+    .map-wrap { grid-column: 8 / -1; display: flex; justify-content: center; }
+    /*  El SVG se inyecta vía JS — su tamaño y el resaltado del departamento
+        van con element.style en main.ts, no acá (regla 1). El contenedor
+        nunca en display:none: getBBox() necesita su caja (regla 4). */
+    #peruMapContainer { width: 100%; max-width: 440px; }
     .map-stats-title {
+      display: flex;
+      justify-content: space-between;
+      margin: 0;
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid var(--c-border-dark-strong);
       font-size: var(--fs-xs);
       font-weight: var(--fw-semibold);
       text-transform: uppercase;
       letter-spacing: var(--ls-label);
-      color: var(--c-text-muted);
-      margin-bottom: var(--sp-5);
+      color: var(--c-on-dark-3);
     }
     /*  Una rejilla para toda la lista y subgrid en cada fila: así las barras
         empiezan y terminan en la misma columna aunque los nombres de ciudad
-        midan distinto, sin fijar el ancho de la primera a ojo. */
+        midan distinto. */
     .map-stats-lista {
       display: grid;
       grid-template-columns: max-content 1fr max-content;
-      column-gap: var(--sp-5);
-      list-style: none;
-      margin: 0;
-      padding: 0;
+      column-gap: var(--sp-6);
     }
     .map-stat {
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
       align-items: center;
-      padding: var(--sp-3) var(--sp-2);
-      border-bottom: 1px solid var(--c-border-light);
-      border-radius: var(--radius);
+      min-height: 52px;
+      padding: var(--sp-2) var(--sp-3);
+      margin: 0 calc(-1 * var(--sp-3));
+      border-bottom: 1px solid var(--c-border-dark);
+      border-radius: var(--radius-sm);
+      cursor: default;
       transition: background var(--t);
     }
-    .map-stat:last-child { border-bottom: none; }
-    .map-stat:hover { background: var(--c-bg-muted); }
+    .map-stat:hover,
+    .map-stat:focus-visible { background: var(--c-surface-dark-2); }
     .map-stat-city {
-      font-size: var(--fs-md);
+      font-family: var(--font-display);
+      font-size: var(--fs-lg);
       font-weight: var(--fw-semibold);
-      color: var(--c-primary);
+      color: var(--c-text-white);
     }
-    .map-stat-bar {
-      display: block;
-      height: var(--sp-2);
-      background: var(--c-bg-muted);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-    }
+    .map-stat-bar { display: block; height: 2px; background: var(--c-border-dark); }
     /*  --fill llega en línea desde la página (proyectos / el máximo): una
         custom property sí atraviesa, y el largo es dato, no estilo. */
     .map-stat-fill {
       display: block;
       height: 100%;
-      background: var(--c-secondary);
+      background: var(--c-on-dark-2);
       transform-origin: left;
       transform: scaleX(var(--fill));
       transition: background var(--t);
     }
-    .map-stat:hover .map-stat-fill { background: var(--c-accent-ink); }
+    .map-stat:hover .map-stat-fill,
+    .map-stat:focus-visible .map-stat-fill { background: var(--c-accent); }
     .map-stat-count {
-      font-size: var(--fs-md);
-      font-weight: var(--fw-display);
-      /* Son las cifras de proyectos por ciudad: el dato del bloque.
-         --c-accent sobre claro da 2.93:1 y no pasa AA. --c-accent-ink
-         conserva el naranja y pasa AA sobre blanco y sobre --c-bg-muted,
-         el fondo de la fila resaltada. */
-      color: var(--c-accent-ink);
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-bold);
+      font-variant-numeric: tabular-nums;
       letter-spacing: var(--ls-tight);
+      color: var(--c-accent);
       text-align: right;
     }
 
-    /* ── NORMAS ISO ── */
-    .normas-grid { margin-top: var(--sp-l1); }
+    /* ══ 07 · CLIENTES ═══════════════════════════════════════════
+       Una retícula quieta, con filete entre celdas. Los logos van a su
+       color: son marcas de terceros y no se tiñen. El filete es el fondo
+       del contenedor asomando por un gap de 1px. */
+    .clientes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--c-border);
+      border: 1px solid var(--c-border);
+    }
+    .cliente {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 136px;
+      padding: var(--sp-6);
+      background: var(--c-bg-white);
+    }
+    .cliente img { width: auto; max-width: min(148px, 100%); max-height: 52px; object-fit: contain; }
+    .cliente-nombre {
+      font-family: var(--font-display);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-bold);
+      line-height: 1.2;
+      text-align: center;
+      color: var(--c-text-heading);
+    }
 
-    @media (max-width: 767.98px) {
-      /* Hero */
-      .home-hero {
-        min-height: 100svh;
-        align-items: center;
-      }
-      /*  El eyebrow se mantiene en móvil: es lo único de la primera pantalla
-          que nombra el rubro (el H1 es el eslogan). */
-      .scroll-hint    { display: none; }
-      .hero-content {
-        padding: var(--sp-l3) var(--sp-5);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .hero-eyebrow { justify-content: center; }
-      .home-hero h1 {
-        text-align: center;
-        width: 100%;
-        letter-spacing: var(--ls-tight);
-      }
-      /*  Nunca recortar el titular: --fs-hero lo ajusta y el wrap es la red de
-          seguridad para "CONSTRUIMOS CONFIANZA" en 360px. */
-      .hero-line {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--sp-2);
-        width: 100%;
-      }
-      .word.fixed,
-      .word.highlight {
-        white-space: nowrap;
-        font-size: inherit;
-      }
-      /*  16px y no 18: el titular baja a 20px en móvil y el párrafo que lo
-          sigue no puede ser casi igual de grande. */
-      .hero-desc {
-        font-size: var(--fs-md);
-        text-align: center;
-        margin-left: auto;
-        margin-right: auto;
-        max-width: 100%;
-      }
-      .hero-actions {
-        justify-content: center;
-        flex-direction: column;
-        width: 100%;
-      }
-      .hero-actions .btn {
-        width: 100%;
-        justify-content: center;
-      }
-      /*  Las cifras bajan en 2×2 (lo hace .stat-band). Un poco más chicas que
-          en escritorio: dos columnas de 187 px no admiten "+100MM" a 32 px. */
-      .hero-stats .stat-num { font-size: var(--fs-2xl); }
+    /* ══ 08 · SISTEMA INTEGRADO DE GESTIÓN ═══════════════════════ */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: start;
+    }
+    .sig-cabecera { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--sp-7)); }
+    .sig-lista { grid-column: 7 / -1; border-top: 1px solid var(--c-border-strong); }
+    .sig-norma {
+      display: grid;
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: var(--sp-2) var(--sp-6);
+      padding: var(--sp-7) 0;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .sig-codigo {
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-tight);
+      line-height: 1.2;
+      color: var(--c-text-heading);
+    }
+    .sig-nombre { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); line-height: 1.3; }
+    .sig-desc { margin: 0 0 var(--sp-4); font-size: var(--fs-base); line-height: 1.6; color: var(--c-text-muted); }
+    .sig-pie {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2) var(--sp-5);
+      font-size: var(--fs-sm);
+      color: var(--c-text-muted);
+    }
 
-      .cards-row { margin-top: var(--sp-7); }
-      .about-grid { grid-template-columns: 1fr; gap: var(--sp-l2); }
-      .about-img-frame { height: 360px; }
-      .coverage-grid { grid-template-columns: 1fr; gap: var(--sp-7); }
-      #peruMapContainer { max-width: 240px; }
-      .normas-grid { grid-template-columns: 1fr 1fr; margin-top: var(--sp-7); }
+    /* ══ 09 · SOSTENIBILIDAD Y SEGURIDAD ═════════════════════════
+       A sangre y partida en dos: la foto llega al borde de la pantalla y el
+       texto va sobre azul acero, el único bloque de ese color en la página. */
+    .sost {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--c-secondary);
+      color: var(--c-text-white);
+    }
+    .sost-foto { position: relative; min-height: 560px; overflow: hidden; }
+    .sost-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .sost-texto {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: calc(var(--container) / 2);
+      padding: var(--section-py) var(--gutter) var(--section-py) clamp(var(--sp-7), 6vw, var(--sp-l4));
+    }
+    .sost-texto .sh { margin-bottom: var(--sp-7); }
+    .sost-texto .sh-label { color: var(--c-on-dark-1); }
+    .sost-texto .sh-num { color: var(--c-text-white); }
+    .sost-texto .sh-title { color: var(--c-text-white); }
+    .sost-texto .sh-desc { color: var(--c-on-dark-1); }
+    .sost-pilares { margin-bottom: var(--sp-7); border-top: 1px solid var(--c-border-dark-strong); }
+    .sost-pilar {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: var(--sp-5);
+      padding: var(--sp-4) 0;
+      border-bottom: 1px solid var(--c-border-dark-strong);
+      font-size: var(--fs-base);
+      line-height: 1.55;
+      color: var(--c-on-dark-1);
+    }
+    .sost-pilar strong { font-family: var(--font-display); font-weight: var(--fw-bold); color: var(--c-text-white); }
+
+    /* Accesibilidad: todo lo que se mueve solo, quieto. Bloque único. */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-poster,
+      .hero-entra,
+      .hero-scroll-linea::after { animation: none; }
+      .svc-foto { transition: none; }
+    }
+
+    @media (max-width: 1179.98px) {
+      .cifra { padding-inline: var(--sp-5); }
+      .inst-fotos { grid-column: 1 / span 5; padding-right: var(--sp-6); }
+      .inst-texto { grid-column: 6 / -1; }
+      .inst-marca--b { right: calc(var(--sp-6) - var(--sp-4)); }
+      .sig-cabecera { grid-column: 1 / span 5; }
+      .sig-lista { grid-column: 6 / -1; }
+    }
+
+    /*  Tablet y teléfono: el explorador de servicios pasa a fichas con su
+        foto arriba (sin hover no hay panel que cambiar), y las composiciones
+        de doce columnas se apilan. */
+    @media (max-width: 1023.98px) {
+      /* En tablet el lema partía en dos renglones junto a los controles. */
+      .hero-lema { display: none; }
+      .svc-lista {
+        width: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sp-7) var(--grid-gap);
+        border-top: none;
+      }
+      .svc { padding: 0 0 var(--sp-5); row-gap: 0; }
+      .svc:hover,
+      .svc:focus-visible { padding-left: 0; }
+      .svc-foto,
+      .svc-fila:first-child .svc-foto {
+        position: static;
+        grid-column: 1 / -1;
+        order: -1;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        margin-bottom: var(--sp-5);
+        opacity: 1;
+        transform: none;
+      }
+      .svc-titulo { font-size: var(--fs-xl); }
+
+      .inst-grid,
+      .coverage-grid,
+      .sig-grid { display: block; }
+      .inst-fotos { max-width: 560px; margin: var(--sp-4) 0 var(--sp-l2) var(--sp-4); }
+      .sig-cabecera { position: static; margin-bottom: var(--sp-l1); }
+      .map-wrap { margin-top: var(--sp-l2); }
+      #peruMapContainer { max-width: 380px; }
+
+      .cifras-lista { grid-template-columns: 1fr 1fr; }
+      .cifra { padding: var(--sp-l1) var(--sp-5); }
+      .cifra:nth-child(odd) { padding-left: 0; border-left: none; }
+      .cifra:nth-child(n + 3) { border-top: 1px solid var(--c-border-dark); }
+
+      .clientes-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .sost { grid-template-columns: 1fr; }
+      .sost-foto { min-height: 0; aspect-ratio: 16 / 10; }
+      .sost-texto { max-width: none; padding: var(--section-py) var(--gutter); }
+    }
+
+    @media (max-width: 639.98px) {
+      .home-hero { min-height: 88svh; }
+      .hero-content { padding-bottom: var(--sp-l1); }
+      .hero-eyebrow { font-size: var(--fs-xs); letter-spacing: var(--ls-ui); }
+      .hero-eyebrow::before { width: var(--sp-6); }
+      .hero-desc { font-size: var(--fs-md); margin-bottom: var(--sp-6); }
+      .hero-actions { flex-direction: column; }
+      .hero-pie-fila { min-height: 60px; }
+
+      .svc-lista { grid-template-columns: 1fr; }
+      .inst-lista { grid-template-columns: 1fr; }
+      .inst-fotos { margin-left: var(--sp-4); padding: 0 var(--sp-6) var(--sp-l2) 0; }
+      .cifra { padding: var(--sp-7) var(--sp-4); }
+      .clientes-grid { grid-template-columns: 1fr 1fr; }
+      .cliente { min-height: 104px; padding: var(--sp-4); }
+      .cliente img { max-height: 40px; }
+      .sig-norma { grid-template-columns: 1fr; padding: var(--sp-6) 0; }
+      .sost-pilar { grid-template-columns: 1fr; gap: var(--sp-1); }
+      .map-stat-city { font-size: var(--fs-md); }
     }
   </style>
 
   <!--
-    ORDEN DEL HOME — de la promesa a la prueba: hero, quién confía en
-    nosotros, quiénes somos, qué hacemos, dónde, qué obras, con qué gestión
-    certificada, y el cierre. Claro y oscuro alternados (referencia
-    Bechtel): cada sección se apoya en el contraste de la anterior.
+    ORDEN DEL HOME — de la promesa a la prueba: qué hacemos (hero), a qué
+    escala (cifras), quiénes somos, las líneas de servicio, las obras, dónde,
+    para quién, con qué gestión certificada, con qué compromiso, y el cierre.
+    Claro y oscuro alternados: cada sección se apoya en el contraste de la
+    anterior.
   -->
   <section class="home-hero">
     <!-- Sin src: main.ts lo carga solo en escritorio. En móvil basta el póster. -->
@@ -511,212 +700,269 @@ const ciudadesMapa = JSON.stringify(PROYECTOS_POR_CIUDAD.map(({ idMapa, peso }) 
     <video class="hero-video" muted loop playsinline preload="none" data-src="/assets/videos/hero.mp4" aria-hidden="true"></video>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <div class="hero-main">
-        <p class="hero-eyebrow">Ingeniería &amp; Construcción</p>
-        <h1 aria-label="Construimos confianza, innovamos espacios, trascendemos juntos">
-          <span class="hero-line" aria-hidden="true">
-            <span class="word fixed">CONSTRUIMOS</span>
-            <span class="word highlight typewriter" data-text="CONFIANZA"><span class="tw-ghost">CONFIANZA</span><span class="tw-typed"></span></span>
-          </span>
-          <span class="hero-line" aria-hidden="true">
-            <span class="word highlight typewriter" data-text="INNOVAMOS"><span class="tw-ghost">INNOVAMOS</span><span class="tw-typed"></span></span>
-            <span class="word fixed">ESPACIOS</span>
-          </span>
-          <span class="hero-line" aria-hidden="true">
-            <span class="word fixed">TRASCENDEMOS</span>
-            <span class="word highlight typewriter" data-text="JUNTOS"><span class="tw-ghost">JUNTOS</span><span class="tw-typed"></span></span>
-          </span>
-        </h1>
-        <p class="hero-desc">Más de {ANIOS_EXPERIENCIA} años de experiencia en ingeniería y construcción al servicio del Perú.</p>
-        <div class="hero-actions">
-          <a href="/proyectos/" class="btn btn-primary btn-lg">Ver proyectos</a>
-          <a href={BROCHURE} target="_blank" rel="noopener" class="btn btn-outline-light btn-lg" data-astro-prefetch="false">Descargar brochure ({pesoBrochure})<PestanaNueva /></a>
+      <p class="hero-eyebrow hero-entra">Ingeniería y construcción en el Perú</p>
+      <h1 class="hero-title hero-entra" style="--d: 120ms">Construimos la infraestructura que impulsa al Perú.</h1>
+      <p class="hero-desc hero-entra" style="--d: 240ms">Más de {ANIOS_EXPERIENCIA} años desarrollando proyectos de ingeniería, construcción e infraestructura con altos estándares de calidad, seguridad y compromiso ambiental.</p>
+      <div class="hero-actions hero-entra" style="--d: 360ms">
+        <a href="/proyectos/" class="btn btn-accent btn-lg">Explorar proyectos <Icono nombre="flecha-derecha" tam={16} /></a>
+        <a href="/nosotros/" class="btn btn-outline-light btn-lg">Conocer INACONS</a>
+      </div>
+    </div>
+    <div class="hero-pie hero-entra" style="--d: 520ms">
+      <div class="hero-pie-fila">
+        <p class="hero-lema">
+          <span>Construimos confianza</span>
+          <span>Innovamos espacios</span>
+          <span>Trascendemos juntos</span>
+        </p>
+        <div class="hero-controles">
+          <button type="button" class="btn-icono" id="heroPauseBtn" aria-label="Pausar video" hidden>
+            <Icono nombre="pausa" tam={14} class="icon-pause" />
+            <Icono nombre="reproducir" tam={14} class="icon-play" />
+          </button>
+          <a class="hero-scroll" href="#cifras">
+            Descubre más
+            <span class="hero-scroll-linea" aria-hidden="true"></span>
+          </a>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Cifras del brochure (src/data/empresa.ts). data-counter es el contrato con main.ts. -->
-      <div class="hero-stats stat-band stat-band--oscuro">
-        {cifrasHero.map((c) => (
-          <div class="hero-stat card--stat card--stat-lg card--stat-oscuro">
-            <span class="stat-num" data-counter={c.valor} data-prefix={c.prefijo} data-suffix={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</span>
-            <span class="stat-label">{c.rotulo}</span>
+  <!-- Cifras del brochure (src/data/empresa.ts). data-counter es el contrato con main.ts: el HTML ya trae el valor final. -->
+  <section class="sec--deep cifras" id="cifras" aria-label="INACONS en cifras">
+    <div class="container">
+      <dl class="cifras-lista">
+        {cifras.map((c, i) => (
+          <div class="cifra" data-aos="fade-up" data-aos-delay={i * 90}>
+            <dt class="cifra-rotulo">{c.rotulo}</dt>
+            <dd class="cifra-valor">
+              <span data-counter={c.valor} data-prefix={c.prefijo}>{c.prefijo}{c.valor}</span>
+              {c.sufijo && <span class="cifra-sufijo">{c.sufijo.trim()}</span>}
+            </dd>
           </div>
         ))}
-      </div>
-    </div>
-    <button type="button" class="btn-icono hero-pause-btn" id="heroPauseBtn" aria-label="Pausar video" hidden>
-      <Icono nombre="pausa" tam={14} class="icon-pause" />
-      <Icono nombre="reproducir" tam={14} class="icon-play" />
-    </button>
-    <div class="scroll-hint" aria-hidden="true">
-      <Icono nombre="chevron-abajo" tam={28} />
-    </div>
-  </section>
-
-  <section class="sec sec--white clientes-sec" id="clientes">
-    <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up" data-aos-duration="600">
-        <p class="sh-label">Nuestros clientes</p>
-        <h2 class="sh-title">Empresas que confían en nosotros</h2>
-      </div>
-      <div class="clients-track-wrap">
-        <!-- La lista va dos veces para el desplazamiento infinito; la copia se oculta a lectores de pantalla. -->
-        <div class="clients-track">
-          {[false, true].map((copia) => CLIENTES.map((c) => (
-            <div class="client-logo-item" aria-hidden={copia ? 'true' : undefined}>
-              {c.imagen
-                ? <Image quality={70} src={c.imagen} alt={copia ? '' : c.nombre} width={216} loading="lazy" />
-                : <span class="client-logo-nombre">{c.nombre}</span>}
-            </div>
-          )))}
-        </div>
-      </div>
-
-      <div class="clients-controls">
-        <button type="button" class="btn-control" id="clientsPauseBtn" aria-pressed="false">
-          <Icono nombre="pausa" tam={12} class="icon-pause" />
-          <Icono nombre="reproducir" tam={12} class="icon-play" />
-          <span class="clients-pause-label">Pausar</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec sec--muted">
-    <div class="container">
-      <div class="sh sh--medium" data-aos="fade-up">
-        <p class="sh-label">Quiénes somos</p>
-        <h2 class="sh-title">Construimos los proyectos que mueven al Perú</h2>
-      </div>
-
-      <div class="about-grid">
-        <div class="about-img-frame">
-          <Image quality={70} src={imagenNosotros} alt="Equipo INACONS en obra" widths={[480, 640, 960]} sizes="(min-width: 768px) 50vw, 100vw" />
-        </div>
-
-        <div class="about-content">
-          <p class="about-body-text">Somos una empresa peruana de ingeniería y construcción con más de {ANIOS_EXPERIENCIA} años ejecutando proyectos en toda la geografía nacional — desde la costa del Pacífico hasta la alta sierra.</p>
-          <p class="about-body-text">Trabajamos con empresas líderes del sector público y privado, aplicando las más altas normas de calidad, seguridad y metodología BIM en cada obra.</p>
-          <a href="/nosotros/" class="btn btn-primary">Conoce INACONS</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec--dark services-showcase">
-    <div class="container">
-      <div class="sh sh--row" data-aos="fade-up" data-aos-duration="700">
-        <div class="sh-text">
-          <p class="sh-label">Nuestras especialidades</p>
-          <h2 class="sh-title">Lo que construimos</h2>
-          <p class="sh-desc">{lineasDeServicio[0].toUpperCase() + lineasDeServicio.slice(1)} líneas de servicio integradas para proyectos de cualquier escala, en cualquier región del Perú.</p>
-        </div>
-        <a href="/servicios/" class="btn btn-outline-light">Ver todos los servicios</a>
-      </div>
-      <div class="cards-row services-grid">
-        {servicios.map((s) => (
-          <MediaCard href={`/servicios/${s.id}/`} image={s.data.imagen} alt="" title={s.data.titulo} desc={s.data.resumen} ratioMobile="3/2" />
-        ))}
-      </div>
+      </dl>
     </div>
   </section>
 
   <section class="sec sec--white">
     <div class="container">
-      <div class="sh sh--medium" data-aos="fade-up">
-        <p class="sh-label">Presencia nacional</p>
-        <h2 class="sh-title">Dónde construimos</h2>
-        <p class="sh-desc">Desde la costa hasta la sierra, operamos en las zonas de mayor actividad económica del país.</p>
-      </div>
-
-      <div class="coverage-grid" data-aos="fade-up">
-        <!--
-          #peruMapContainer NUNCA en display:none: initCoverageMap mide con
-          getBBox() y sin caja devuelve ceros — los pines desaparecen sin error.
-          Ocultar por opacidad (data-aos) es seguro; por display no.
-        -->
-        <div class="map-wrap">
-          <div id="peruMapContainer" data-ciudades={ciudadesMapa} data-etiqueta="Mapa de cobertura de INACONS en el Perú"></div>
+      <div class="inst-grid">
+        <div class="inst-fotos">
+          <span class="inst-marca inst-marca--a" aria-hidden="true"></span>
+          <span class="inst-marca inst-marca--b" aria-hidden="true"></span>
+          <div class="inst-foto-principal" data-aos="revelar">
+            <Image quality={72} src={imagenNosotros} alt="Equipo de INACONS frente a una excavadora, en obra" widths={[480, 720, 1080]} sizes="(min-width: 1024px) 44vw, 90vw" />
+          </div>
+          <div class="inst-foto-detalle" data-aos="fade-up" data-aos-delay="200">
+            <Image quality={70} src={imagenEquipo} alt="Charla de seguridad con el personal antes de iniciar la jornada" widths={[320, 480, 640]} sizes="(min-width: 1024px) 22vw, 42vw" />
+          </div>
         </div>
 
-        <div class="map-stats">
-          <p class="map-stats-title" id="proyectosPorCiudad">Proyectos por ciudad</p>
-          <!-- data-id-mapa enlaza cada fila con su departamento: initCoverageMap los resalta juntos al pasar por encima de cualquiera de los dos. -->
-          <ol class="map-stats-lista" aria-labelledby="proyectosPorCiudad">
-            {PROYECTOS_POR_CIUDAD.map((c) => (
-              <li class="map-stat" data-id-mapa={c.idMapa}>
-                <span class="map-stat-city">{c.ciudad}</span>
-                <span class="map-stat-bar" aria-hidden="true"><span class="map-stat-fill" style={`--fill: ${c.proyectos / maximoPorCiudad}`}></span></span>
-                <span class="map-stat-count">+{c.proyectos}<span class="visually-hidden"> proyectos</span></span>
+        <div class="inst-texto">
+          <div class="sh" data-aos="fade-up">
+            <p class="sh-label"><span class="sh-num">01</span>Quiénes somos</p>
+            <h2 class="sh-title inst-titulo">
+              <span>Ingeniería con experiencia.</span>
+              <span>Construcción con propósito.</span>
+            </h2>
+          </div>
+          <div data-aos="fade-up" data-aos-delay="100">
+            <p class="inst-parrafo">Somos una empresa peruana de ingeniería y construcción con más de {ANIOS_EXPERIENCIA} años ejecutando proyectos en toda la geografía nacional, desde la costa del Pacífico hasta la alta sierra.</p>
+            <p class="inst-parrafo">Trabajamos con empresas líderes del sector público y privado, aplicando las más altas normas de calidad, seguridad y metodología BIM en cada obra.</p>
+          </div>
+          <ul class="inst-lista" data-aos="fade-up" data-aos-delay="160">
+            {diferenciadores.map((d) => (
+              <li class="inst-item">
+                <strong class="inst-item-titulo">{d.titulo}</strong>
+                <span class="inst-item-texto">{d.texto}</span>
               </li>
             ))}
-          </ol>
+          </ul>
+          <div class="inst-acciones" data-aos="fade-up" data-aos-delay="220">
+            <a href="/nosotros/" class="btn btn-primary">Conoce INACONS <Icono nombre="flecha-derecha" tam={16} /></a>
+            <a href={BROCHURE} target="_blank" rel="noopener" class="enlace-flecha" data-astro-prefetch="false">Descargar brochure ({pesoBrochure})<PestanaNueva /> <Icono nombre="descarga" tam={14} /></a>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <section class="sec sec--dark">
+    <div class="container">
+      <div class="sh sh--row" data-aos="fade-up">
+        <div class="sh-text">
+          <p class="sh-label"><span class="sh-num">02</span>Líneas de servicio</p>
+          <h2 class="sh-title">Lo que construimos</h2>
+          <p class="sh-desc">{mayuscula(enLetras(servicios.length))} líneas de servicio integradas para proyectos de cualquier escala, en cualquier región del Perú.</p>
+        </div>
+        <a href="/servicios/" class="btn btn-outline-light">Ver todos los servicios <Icono nombre="flecha-derecha" tam={16} /></a>
+      </div>
+
+      <div class="svc-explorador" data-aos="fade-up">
+        <ul class="svc-lista">
+          {servicios.map((s, i) => (
+            <li class="svc-fila">
+              <a class="svc" href={`/servicios/${s.id}/`}>
+                <span class="svc-num" aria-hidden="true">{dosCifras(i + 1)}</span>
+                <h3 class="svc-titulo">{s.data.titulo}</h3>
+                <p class="svc-resumen">{s.data.resumen}</p>
+                <span class="svc-flecha"><Icono nombre="flecha-derecha" tam={20} /></span>
+                <!-- alt vacío: el título del enlace ya nombra la línea de servicio. -->
+                <Image class="svc-foto" quality={72} src={s.data.imagen} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 56vw, (min-width: 640px) 46vw, 92vw" loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
   {destacados.length > 0 && (
-    <section class="sec--dark projects-showcase">
+    <section class="sec sec--muted">
       <div class="container">
-        <div class="sh sh--row" data-aos="fade-up" data-aos-duration="700">
+        <div class="sh sh--row" data-aos="fade-up">
           <div class="sh-text">
-            <p class="sh-label">Proyectos destacados</p>
+            <p class="sh-label"><span class="sh-num">03</span>Proyectos destacados</p>
             <h2 class="sh-title">Nuestra huella en el Perú</h2>
+            <p class="sh-desc">Cada obra con su ubicación, su alcance y sus magnitudes técnicas.</p>
           </div>
-          <a href="/proyectos/" class="btn btn-outline-light">Ver todos los proyectos</a>
+          <a href="/proyectos/" class="btn btn-outline">Explorar todos los proyectos <Icono nombre="flecha-derecha" tam={16} /></a>
         </div>
 
-        <div class="cards-row projects-grid" data-aos="fade-up" data-aos-duration="800">
-          {destacados.map((p) => (
-            <MediaCard
-              href={`/proyectos/${p.id}/`}
-              image={p.data.imagen}
-              alt=""
-              tag={p.data.categoria}
-              title={p.data.titulo}
-              meta={`${p.data.ubicacion} · ${p.data.año}`}
-              ratioMobile="3/2"
-            />
-          ))}
+        <div class="obras">
+          {destacados.map((p, i) => <ObraCard proyecto={p} indice={i + 1} />)}
         </div>
       </div>
     </section>
   )}
 
+  <section class="sec sec--deep sec--plano">
+    <div class="container">
+      <div class="coverage-grid">
+        <div class="coverage-texto">
+          <div class="sh" data-aos="fade-up">
+            <p class="sh-label"><span class="sh-num">04</span>Presencia nacional</p>
+            <h2 class="sh-title">Dónde construimos</h2>
+            <p class="sh-desc">Desde la costa hasta la sierra, operamos en las zonas de mayor actividad económica del país.</p>
+          </div>
+
+          <div class="map-stats" data-aos="fade-up" data-aos-delay="120">
+            <p class="map-stats-title" id="proyectosPorCiudad"><span>Proyectos por ciudad</span><span aria-hidden="true">Cantidad</span></p>
+            <!--
+              La lista es la alternativa en texto del mapa y su control: cada
+              fila es enfocable (teclado y táctil) y data-id-mapa la enlaza con
+              su departamento; initCoverageMap los resalta juntos.
+            -->
+            <ol class="map-stats-lista" aria-labelledby="proyectosPorCiudad">
+              {PROYECTOS_POR_CIUDAD.map((c) => (
+                <li class="map-stat" data-id-mapa={c.idMapa} tabindex="0">
+                  <span class="map-stat-city">{c.ciudad}</span>
+                  <span class="map-stat-bar" aria-hidden="true"><span class="map-stat-fill" style={`--fill: ${c.proyectos / maximoPorCiudad}`}></span></span>
+                  <span class="map-stat-count">+{c.proyectos}<span class="visually-hidden"> proyectos</span></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <!--
+          #peruMapContainer NUNCA en display:none: initCoverageMap mide con
+          getBBox() y sin caja devuelve ceros — los pines desaparecen sin error.
+          Ocultar por opacidad (data-aos) es seguro; por display no.
+        -->
+        <div class="map-wrap" data-aos="fade-up" data-aos-delay="200">
+          <div id="peruMapContainer" data-ciudades={ciudadesMapa} data-etiqueta="Mapa del Perú con los departamentos donde INACONS ha ejecutado proyectos; el detalle por ciudad está en la lista"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--white" id="clientes">
+    <div class="container">
+      <div class="sh sh--medium" data-aos="fade-up">
+        <p class="sh-label"><span class="sh-num">05</span>Clientes</p>
+        <h2 class="sh-title">Empresas que confían en nosotros</h2>
+        <p class="sh-desc">Generadoras y distribuidoras de energía, saneamiento, minería y desarrollo inmobiliario, del sector público y del privado.</p>
+      </div>
+      <ul class="clientes-grid" data-aos="fade-up" data-aos-delay="100">
+        {CLIENTES.map((c) => (
+          <li class="cliente">
+            {c.imagen
+              ? <Image quality={80} src={c.imagen} alt={c.nombre} width={296} loading="lazy" />
+              : <span class="cliente-nombre">{c.nombre}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
   <!--
-    Las normas en una franja y los certificados en /documentos/: el home
-    dice que existen, Cumplimiento es donde se descargan.
+    Las normas con su propósito y su certificado. Sin sellos ni fechas de
+    vigencia: el sello es marca del organismo certificador y la vigencia sale
+    del certificado emitido (ver src/content/certificaciones/).
   -->
   <section class="sec sec--muted">
     <div class="container">
-      <div class="sh sh--row" data-aos="fade-up">
-        <div class="sh-text">
-          <p class="sh-label">Sistema integrado de gestión</p>
-          <h2 class="sh-title">Gestión certificada en {enLetras(NORMAS_ISO.valor)} normas ISO</h2>
-          <p class="sh-desc">Auditadas de forma independiente e integradas en un solo sistema de gestión.</p>
-        </div>
-        <a href="/documentos/" class="btn btn-outline">Ver certificados y políticas</a>
-      </div>
-      <div class="feature-grid normas-grid" data-aos="fade-up">
-        {certificaciones.map((c) => (
-          <div class="feature-item feature-item--card feature-item--sm">
-            <span class="feature-title">{c.data.norma}</span>
-            <p class="feature-desc">{c.data.titulo}</p>
+      <div class="sig-grid">
+        <div class="sig-cabecera">
+          <div class="sh" data-aos="fade-up">
+            <p class="sh-label"><span class="sh-num">06</span>Sistema integrado de gestión</p>
+            <h2 class="sh-title">Gestión certificada en {enLetras(NORMAS_ISO.valor)} normas ISO</h2>
+            <p class="sh-desc">Auditadas de forma independiente e integradas en un solo sistema de gestión.</p>
           </div>
-        ))}
+          <a href="/documentos/" class="btn btn-outline" data-aos="fade-up" data-aos-delay="100">Ver certificados y políticas <Icono nombre="flecha-derecha" tam={16} /></a>
+        </div>
+
+        <ol class="sig-lista">
+          {certificaciones.map((c, i) => (
+            <li class="sig-norma" data-aos="fade-up" data-aos-delay={i * 80}>
+              <span class="sig-codigo">{c.data.norma}</span>
+              <div>
+                <h3 class="sig-nombre">{c.data.encabezado ?? c.data.titulo}</h3>
+                {c.data.descripcion && <p class="sig-desc">{c.data.descripcion}</p>}
+                <p class="sig-pie">
+                  <span>Certifica: {c.data.organismo}</span>
+                  <a class="enlace-flecha" href={c.data.certificado} target="_blank" rel="noopener" data-astro-prefetch="false">Certificado {c.data.norma} ({formatoYPeso(c.data.certificado)})<PestanaNueva /> <Icono nombre="descarga" tam={14} /></a>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sost">
+    <div class="sost-foto" data-aos="revelar">
+      <Image quality={72} src={imagenSostenibilidad} alt="Trabajador de INACONS plantando un árbol en una zona de obra" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />
+    </div>
+    <div class="sost-texto">
+      <div class="sh" data-aos="fade-up">
+        <p class="sh-label"><span class="sh-num">07</span>Sostenibilidad y seguridad</p>
+        <h2 class="sh-title">Personas, ambiente y seguridad en cada obra</h2>
+        <p class="sh-desc">Trabajamos con ética y responsabilidad para generar un impacto positivo y duradero en los lugares donde construimos.</p>
+      </div>
+      <ul class="sost-pilares" data-aos="fade-up" data-aos-delay="100">
+        <li class="sost-pilar"><strong>Seguridad</strong><span>Política de cero accidentes y un sistema de seguridad y salud en el trabajo certificado en ISO 45001.</span></li>
+        <li class="sost-pilar"><strong>Medio ambiente</strong><span>Gestión del impacto ambiental de cada obra con un sistema certificado en ISO 14001.</span></li>
+        <li class="sost-pilar"><strong>Comunidad</strong><span>Apoyo a niños y familias en situación de vulnerabilidad a través de Aldeas Infantiles.</span></li>
+      </ul>
+      <div data-aos="fade-up" data-aos-delay="160">
+        <a href="/sostenibilidad/" class="btn btn-outline-light">Conoce nuestro compromiso <Icono nombre="flecha-derecha" tam={16} /></a>
       </div>
     </div>
   </section>
 
   <CtaBand
     label="¿Empezamos?"
-    title="Cuéntanos qué necesitas construir"
-    description="Revisamos el alcance y te respondemos con una propuesta técnica y un plazo."
+    title="Construyamos juntos<br>tu próximo proyecto."
+    description="Nuestro equipo está preparado para conocer los requerimientos de tu proyecto y evaluar las soluciones de ingeniería que necesita."
     primaryHref="/contacto/"
-    primaryLabel="Solicitar propuesta"
-    secondaryHref="/proyectos/"
-    secondaryLabel="Ver proyectos"
+    primaryLabel="Contactar con un especialista"
+    secondaryHref={BROCHURE}
+    secondaryLabel="Descargar brochure corporativo"
   />
 
 </BaseLayout>

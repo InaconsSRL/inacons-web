@@ -33,38 +33,6 @@ function initScrollAnimations() {
   elementos.forEach((el) => observer.observe(el));
 }
 
-/* ─── Typewriter del hero ─── */
-function initTypewriter() {
-  const palabras = [...document.querySelectorAll<HTMLElement>('.word.typewriter')];
-  if (!palabras.length) return;
-  // Apaga el respaldo de CSS que muestra el titular si este script no corre (index.astro).
-  document.documentElement.classList.add('tw-listo');
-
-  const escribir = (palabra: HTMLElement, texto: string) => {
-    const destino = palabra.querySelector('.tw-typed');
-    if (!destino) return;
-    if (reducirMovimiento) {
-      destino.textContent = texto;
-      return Promise.resolve();
-    }
-    return new Promise<void>((listo) => {
-      palabra.classList.add('typing');
-      let i = 0;
-      const intervalo = setInterval(() => {
-        destino.textContent = texto.slice(0, ++i);
-        if (i < texto.length) return;
-        clearInterval(intervalo);
-        palabra.classList.remove('typing');
-        setTimeout(listo, 300);
-      }, 60);
-    });
-  };
-
-  setTimeout(async () => {
-    for (const palabra of palabras) await escribir(palabra, palabra.dataset.text ?? '');
-  }, reducirMovimiento ? 0 : 800);
-}
-
 /*
   ─── Contadores ───
   El contrato es [data-counter] (más data-prefix y data-suffix opcionales).
@@ -78,7 +46,7 @@ function initCounters() {
     const objetivo = Number.parseInt(el.dataset.counter ?? '', 10);
     if (!Number.isFinite(objetivo)) return;
     const { prefix = '', suffix = '' } = el.dataset;
-    const duracion = 1800;
+    const duracion = 1400;
     let inicio = 0;
 
     const paso = (t: number) => {
@@ -116,7 +84,7 @@ function initMobileMenu() {
   // detrás, y un clic en el hueco del overlay no es lo único que lo alcanza.
   // inert saca el fondo del orden de tabulación y del árbol de accesibilidad.
   // #mobileMenu es hermano de estos (BaseLayout), no queda dentro de ninguno.
-  const fondo = [...document.querySelectorAll<HTMLElement>('.skip-link, .top-bar, #header, #contenido, .footer, #backToTop')];
+  const fondo = [...document.querySelectorAll<HTMLElement>('.skip-link, #header, #contenido, .footer, #backToTop')];
 
   const resetDesplegables = () => {
     menu.querySelectorAll('.mobile-dropdown').forEach((d) => {
@@ -197,31 +165,35 @@ function initNavDropdown() {
   });
 }
 
-/* ─── Header: se oculta al bajar, vuelve al subir ─── */
+/*
+  ─── Cabecera ───
+  Transparente sobre la foto del hero; al bajar pasa a sólida (.scrolled) y se
+  aparta mientras se sigue bajando (.hidden). Vuelve en cuanto se sube.
+*/
 function initHeaderScroll() {
   const header = document.getElementById('header');
-  const topBar = document.querySelector('.top-bar');
   if (!header) return;
 
-  let ultimoY = 0;
+  let ultimoY = window.scrollY;
   let pendiente = false;
+
+  const actualizar = () => {
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 24);
+    // El margen de 6px evita que un temblor del dedo la esconda y la muestre.
+    if (y <= 160) header.classList.remove('hidden');
+    else if (Math.abs(y - ultimoY) > 6) header.classList.toggle('hidden', y > ultimoY);
+    ultimoY = y;
+    pendiente = false;
+  };
 
   window.addEventListener('scroll', () => {
     if (pendiente) return;
     pendiente = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY;
-      if (topBar && window.innerWidth >= 768) topBar.classList.toggle('hidden', y > 0);
-      if (y > 80) {
-        header.classList.toggle('hidden', y > ultimoY);
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('hidden', 'scrolled');
-      }
-      ultimoY = y;
-      pendiente = false;
-    });
+    requestAnimationFrame(actualizar);
   }, { passive: true });
+  // Una página recargada a mitad de scroll llega ya desplazada.
+  actualizar();
 }
 
 /* ─── Volver arriba ─── */
@@ -248,13 +220,13 @@ function initBackToTop() {
 }
 
 /*
-  ─── Desplegable "Accesos" del top-bar ───
+  ─── Desplegable "Accesos" de la cabecera ───
   Es un <details>: abre, cierra y se anuncia sin JavaScript. Esto suma lo que
   un desplegable tiene que hacer y <details> no hace solo: cerrarse con Esc
   (devolviendo el foco al botón), con un clic fuera y al salir el foco.
 */
 function initAccesos() {
-  const accesos = document.querySelector<HTMLDetailsElement>('.top-bar-accesos');
+  const accesos = document.querySelector<HTMLDetailsElement>('.accesos');
   if (!accesos) return;
   const resumen = accesos.querySelector<HTMLElement>('summary');
   accesos.addEventListener('keydown', (e) => {
@@ -285,56 +257,10 @@ function initSmoothScroll() {
   });
 }
 
-/* ─── El top-bar solo existe en escritorio ─── */
-function initResponsive() {
-  const header = document.getElementById('header');
-  const main = document.querySelector('.main');
-  if (!header) return;
-  const ajustar = () => {
-    const escritorio = window.innerWidth >= 768;
-    header.classList.toggle('with-topbar', escritorio);
-    main?.classList.toggle('with-topbar', escritorio);
-  };
-  window.addEventListener('resize', ajustar, { passive: true });
-  ajustar();
-}
-
 /* Alterna los dos iconos de un botón de pausa/reproducir. */
 function pintarPausa(boton: Element, pausado: boolean) {
   boton.querySelector<HTMLElement>('.icon-pause')?.style.setProperty('display', pausado ? 'none' : 'block');
   boton.querySelector<HTMLElement>('.icon-play')?.style.setProperty('display', pausado ? 'block' : 'none');
-}
-
-/*
-  ─── Carrusel de clientes ───
-  Detenido por el usuario y pausado por hover son dos estados distintos: si
-  no se distinguen, sacar el mouse reanuda lo que la persona pidió detener.
-*/
-function initClientsCarousel() {
-  const pista = document.querySelector<HTMLElement>('.clients-track');
-  if (!pista) return;
-  const boton = document.getElementById('clientsPauseBtn');
-  let detenido = reducirMovimiento;
-
-  const aplicar = () => { pista.style.animationPlayState = detenido ? 'paused' : ''; };
-  const pausarTemporal = () => { if (!detenido) pista.style.animationPlayState = 'paused'; };
-
-  if (boton) {
-    const rotulo = boton.querySelector('.clients-pause-label');
-    const pintar = () => {
-      boton.setAttribute('aria-pressed', String(detenido));
-      pintarPausa(boton, detenido);
-      if (rotulo) rotulo.textContent = detenido ? 'Reanudar' : 'Pausar';
-    };
-    boton.addEventListener('click', () => { detenido = !detenido; pintar(); aplicar(); });
-    pintar();
-  }
-  aplicar();
-
-  pista.addEventListener('mouseenter', pausarTemporal);
-  pista.addEventListener('mouseleave', aplicar);
-  pista.addEventListener('touchstart', pausarTemporal, { passive: true });
-  pista.addEventListener('touchend', () => setTimeout(aplicar, 500), { passive: true });
 }
 
 /*
@@ -378,7 +304,13 @@ function initHeroVideo() {
 /*
   ─── Mapa de cobertura ───
   Las ciudades llegan en data-ciudades desde src/data/empresa.ts: el mismo
-  dato que pinta la lista de al lado, sin una segunda copia aquí.
+  dato que pinta la lista de al lado, sin una segunda copia aquí. El mapa va
+  sobre fondo oscuro: los departamentos son tintes de blanco y los pines,
+  naranja.
+
+  Fila y departamento se resaltan juntos con el cursor, con el foco del teclado
+  y con un toque: la lista es el control accesible y la alternativa en texto
+  del mapa.
 
   El contenedor NUNCA puede estar en display:none: getBBox() sobre un
   elemento sin caja devuelve ceros y los pines desaparecen sin error.
@@ -394,10 +326,10 @@ function initCoverageMap() {
   // El naranja sale del token y no de una copia: si la marca cambia, el pin
   // la sigue. El respaldo evita un pin negro (fill vacío) si el token faltara.
   const NARANJA = getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim() || '#d9822b';
-  // Tintes de --c-secondary. Son propiedades de estilo y no atributos SVG,
-  // así que aceptan var() y color-mix().
-  const tinte = (porcentaje: number) => `color-mix(in srgb, var(--c-secondary) ${porcentaje}%, transparent)`;
-  const RELLENO = ['', tinte(22), tinte(30), tinte(40), tinte(52)];
+  // Tintes de blanco sobre el azul profundo. Son propiedades de estilo y no
+  // atributos SVG, así que aceptan var() y color-mix().
+  const tinte = (porcentaje: number) => `color-mix(in srgb, var(--c-text-white) ${porcentaje}%, transparent)`;
+  const RELLENO = ['', tinte(16), tinte(22), tinte(30), tinte(40)];
   const RADIO = ['', 150, 180, 220, 290];
 
   const circulo = (cx: number, cy: number, r: number, opacidad: number) => {
@@ -442,40 +374,40 @@ function initCoverageMap() {
       svg.removeAttribute('height');
       svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', contenedor.dataset.etiqueta ?? '');
-      Object.assign(svg.style, { width: '100%', height: 'auto', display: 'block', filter: 'drop-shadow(0 8px 28px color-mix(in srgb, var(--c-primary) 12%, transparent))' });
+      Object.assign(svg.style, { width: '100%', height: 'auto', display: 'block', overflow: 'visible' });
 
       svg.querySelectorAll<SVGElement>('.fil0, .str0, .str1, .str2').forEach((p) => {
-        if (p.classList.contains('fil0')) p.style.fill = 'rgba(20,40,80,0.10)';
-        p.style.stroke = 'rgba(255,255,255,0.20)';
-        p.style.strokeWidth = '55';
+        if (p.classList.contains('fil0')) p.style.fill = tinte(6);
+        p.style.stroke = tinte(30);
+        p.style.strokeWidth = '40';
       });
       const titicaca = svg.querySelector<SVGElement>('#Titicaca');
-      if (titicaca) titicaca.style.fill = tinte(38);
+      if (titicaca) titicaca.style.fill = 'color-mix(in srgb, var(--c-secondary) 70%, transparent)';
 
       const pines = document.createElementNS(NS, 'g');
       svg.appendChild(pines);
 
-      // Fila y departamento se resaltan juntos, pase el cursor por cualquiera
-      // de los dos: la lista dice cuánto y el mapa dónde, y antes no había
-      // forma de saber qué mancha era qué ciudad. Todo con element.style: las
-      // filas son de la página, pero el resaltado no existe en el HTML
-      // estático y el SVG es inyectado (regla 1).
+      // Todo con element.style: las filas son de la página, pero el resaltado
+      // no existe en el HTML estático y el SVG es inyectado (regla 1).
       const filas = new Map<string, HTMLElement>();
       document.querySelectorAll<HTMLElement>('[data-id-mapa]').forEach((f) => filas.set(f.dataset.idMapa ?? '', f));
-      const RESALTE = 'color-mix(in srgb, var(--c-accent) 55%, transparent)';
+      const RESALTE = 'color-mix(in srgb, var(--c-accent) 78%, transparent)';
       const enlazar = (depto: SVGGraphicsElement, ciudad: Ciudad) => {
         const fila = filas.get(ciudad.idMapa);
         const barra = fila?.querySelector<HTMLElement>('.map-stat-fill');
         const resaltar = (activo: boolean) => {
           depto.style.fill = activo ? RESALTE : RELLENO[ciudad.peso];
-          if (fila) fila.style.background = activo ? 'var(--c-bg-muted)' : '';
-          if (barra) barra.style.background = activo ? 'var(--c-accent-ink)' : '';
+          if (fila) fila.style.background = activo ? 'var(--c-surface-dark-2)' : '';
+          if (barra) barra.style.background = activo ? 'var(--c-accent)' : '';
         };
         for (const el of [depto, fila]) {
-          el?.addEventListener('mouseenter', () => resaltar(true));
-          el?.addEventListener('mouseleave', () => resaltar(false));
+          el?.addEventListener('pointerenter', () => resaltar(true));
+          el?.addEventListener('pointerleave', () => resaltar(false));
         }
-        depto.style.cursor = 'default';
+        // Teclado y táctil: la fila es enfocable (tabindex en el HTML) y un
+        // toque le da el foco; al salir, el resaltado se va con él.
+        fila?.addEventListener('focus', () => resaltar(true));
+        fila?.addEventListener('blur', () => resaltar(false));
         depto.style.transition = 'fill var(--t)';
       };
 
@@ -551,16 +483,8 @@ function initTabs() {
   });
 }
 
-/* ─── Indicador de scroll del hero ─── */
-function initScrollHint() {
-  document.querySelector('.scroll-hint')?.addEventListener('click', () => {
-    window.scrollBy({ top: window.innerHeight * 0.88, behavior: comportamientoScroll });
-  });
-}
-
 for (const init of [
   initScrollAnimations,
-  initTypewriter,
   initCounters,
   initMobileMenu,
   initNavDropdown,
@@ -568,11 +492,8 @@ for (const init of [
   initHeaderScroll,
   initBackToTop,
   initSmoothScroll,
-  initResponsive,
-  initClientsCarousel,
   initHeroVideo,
   initTabs,
-  initScrollHint,
   initCoverageMap,
 ]) {
   try {

@@ -5,7 +5,7 @@ import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Galeria from '../../components/Galeria.astro';
 import Icono from '../../components/Icono.astro';
-import MediaCard from '../../components/MediaCard.astro';
+import ObraCard from '../../components/ObraCard.astro';
 import { serviciosPorOrden, type Servicio } from '../../lib/servicios';
 import { ANIOS_EXPERIENCIA, BROCHURE } from '../../data/empresa';
 import { formatoYPeso } from '../../lib/archivos';
@@ -189,21 +189,10 @@ const pesoBrochure = formatoYPeso(BROCHURE);
             <p class="sh-label">Obra ejecutada</p>
             <h2 class="sh-title">Proyectos de {titulo}</h2>
           </div>
-          <a href="/proyectos/" class="btn btn-outline">Ver todos los proyectos</a>
+          <a href="/proyectos/" class="btn btn-outline">Ver todos los proyectos <Icono nombre="flecha-derecha" tam={16} /></a>
         </div>
-        <div class="cards-row" data-aos="fade-up">
-          {proyectos.map((p) => (
-            <MediaCard
-              href={`/proyectos/${p.id}/`}
-              image={p.data.imagen}
-              alt=""
-              tag={p.data.categoria}
-              title={p.data.titulo}
-              meta={`${p.data.ubicacion} · ${p.data.año}`}
-              ratio="4/5"
-              ratioMobile="3/2"
-            />
-          ))}
+        <div class="obras">
+          {proyectos.map((p, n) => <ObraCard proyecto={p} indice={n + 1} />)}
         </div>
       </div>
     </section>
@@ -248,8 +237,8 @@ const pesoBrochure = formatoYPeso(BROCHURE);
 <style>
   .service-layout {
     display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: var(--sp-l3);
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--sp-l4);
     align-items: start;
   }
 

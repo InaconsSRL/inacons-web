@@ -3,7 +3,13 @@
   ─────────────────────────────────────────────────────────────────
   Animación de entrada al hacer scroll, sin dependencias.
 
-  Uso: data-aos="fade-up" | "fade-left" | "fade-right" en el elemento.
+  Uso, en el elemento:
+    data-aos="fade-up"      aparece subiendo 20px          (texto, bloques)
+    data-aos="fade-left"    aparece entrando desde la derecha
+    data-aos="fade-right"   aparece entrando desde la izquierda
+    data-aos="revelar"      la foto se descubre de abajo hacia arriba
+    data-aos-delay="120"    escalona hermanos (ms)
+
   initScrollAnimations() (src/scripts/main.ts) le pone .aos-animate con un
   IntersectionObserver; data-aos-duration y data-aos-delay viajan como
   custom properties.
@@ -15,45 +21,73 @@
   initScrollAnimations() pone `.aos-listo` en <html>, y sin ella, a los 5 s,
   el respaldo de abajo lo muestra todo. Una animación nunca puede costar el
   contenido.
+
+  Solo se animan opacity, transform y clip-path: no mueven el layout y van
+  por el compositor, así que tampoco cuestan en un teléfono.
 */
 
 .js [data-aos] {
   opacity: 0;
   transition-property: opacity, transform;
-  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transition-duration: var(--aos-duration, 700ms);
+  transition-timing-function: var(--ease-salida);
+  transition-duration: var(--aos-duration, var(--t-entrada));
   transition-delay: var(--aos-delay, 0ms);
 }
 
-.js [data-aos="fade-up"]    { transform: translateY(28px); }
-.js [data-aos="fade-left"]  { transform: translateX(28px); }
-.js [data-aos="fade-right"] { transform: translateX(-28px); }
+.js [data-aos="fade-up"]    { transform: translateY(20px); }
+.js [data-aos="fade-left"]  { transform: translateX(20px); }
+.js [data-aos="fade-right"] { transform: translateX(-20px); }
+
+/*  La foto no se desvanece: se descubre, de abajo hacia arriba.
+
+    El recorte va en el HIJO (la imagen) y no en el elemento que lleva
+    data-aos: el IntersectionObserver descuenta el clip-path del propio
+    elemento, así que uno recortado al 100% nunca "entra en vista" y la foto
+    no llegaba a mostrarse. El contenedor se queda entero y es lo que se
+    observa. */
+.js [data-aos="revelar"] {
+  opacity: 1;
+}
+
+.js [data-aos="revelar"] > * {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--aos-duration, 900ms) var(--ease-salida) var(--aos-delay, 0ms);
+}
 
 .js [data-aos].aos-animate {
   opacity: 1;
   transform: translate(0, 0);
 }
 
-.js:not(.aos-listo) [data-aos] {
+.js [data-aos="revelar"].aos-animate > * {
+  clip-path: inset(0);
+}
+
+.js:not(.aos-listo) [data-aos],
+.js:not(.aos-listo) [data-aos="revelar"] > * {
   animation: aos-respaldo 0s 5s forwards;
 }
 
 @keyframes aos-respaldo {
-  to { opacity: 1; transform: none; }
+  to { opacity: 1; transform: none; clip-path: none; }
 }
 
 /* Al imprimir sale todo, también lo que no se llegó a ver en pantalla. */
 @media print {
-  .js [data-aos] {
+  .js [data-aos],
+  .js [data-aos="revelar"] > * {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-aos] {
+  .js [data-aos],
+  .js [data-aos="revelar"] > * {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 }

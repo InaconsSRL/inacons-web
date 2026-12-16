@@ -8,36 +8,43 @@
 
   Tenerlos en un solo sitio es lo que permite revisar el contraste: un
   rgba() inventado en el punto de uso no lo revisa nadie.
+
+  REPARTO DE COLOR — orientativo, y es lo que da el tono institucional:
+  la mitad de cada página en blancos, un tercio en azules, y el naranja
+  en el 5%: una acción por pantalla, los filetes y los números.
 */
 :root {
     /* ── PALETA CORPORATIVA ──────────────────────────────────── */
     --c-primary: #14172d;
-    /* Azul marino profundo — identidad */
+    /* Azul marino institucional — identidad */
+    --c-deep: #0b1424;
+    /* Azul profundo — pie, bandas de cifras, velos sobre fotografía */
     --c-secondary: #1b5278;
-    /* Azul medio — soporte */
+    /* Azul acero — soporte, enlaces, rótulos sobre claro (8.3:1 sobre blanco) */
     --c-secondary-hover: #154060;
     --c-night: #030814;
     /* Casi negro, solo para velos sobre fotografía muy clara (hero de /mineria/) */
     --c-accent: #d9822b;
-    /* Naranja — énfasis. Solo sobre fondo OSCURO: sobre claro da
+    /* Naranja — énfasis. Como TEXTO, solo sobre fondo oscuro: sobre claro da
        2.93:1 y no pasa AA. Para naranja sobre claro usar --c-accent-ink. */
     --c-accent-hover: #c2711e;
     --c-accent-ink: #96530f;
-    /* Naranja oscurecido — 5.93:1 sobre blanco, 5.33:1 sobre muted */
+    /* Naranja oscurecido — 5.93:1 sobre blanco, 5.5:1 sobre --c-bg-muted */
 
     /* ── FONDOS ──────────────────────────────────────────────── */
     --c-bg-white: #ffffff;
-    --c-bg-muted: #f0f3f7;
-    /* Plomo azulado muy suave */
+    --c-bg-muted: #f5f7fa;
+    /* Blanco industrial */
 
     /* ── TEXTO SOBRE CLARO ───────────────────────────────────── */
     --c-text-heading: #14172d;
-    --c-text-body: #3d4460;
-    --c-text-muted: #5a6280;
-    /* 6.01:1 sobre blanco y 5.40:1 sobre muted. No aclararlo: #6b7494
-       daba 4.15:1 sobre muted y no pasaba AA. */
+    --c-text-body: #343d4b;
+    /* Grafito — 10.6:1 sobre blanco */
+    --c-text-muted: #526173;
+    /* Gris secundario — 6.4:1 sobre blanco y 5.9:1 sobre --c-bg-muted.
+       No aclararlo: es el mínimo que pasa AA en los dos fondos. */
 
-    --c-ink-ghost: rgba(20, 23, 45, 0.06);
+    --c-ink-ghost: rgba(20, 23, 45, 0.07);
     /* Tinta fantasma: el número gigante detrás de una tarjeta numerada,
        y nada más. No es texto — es textura, y por eso NO tiene que pasar
        contraste: lo que lleva va siempre con aria-hidden y su información
@@ -51,33 +58,37 @@
        que decir el campo va en su <label>, que es obligatoria. */
 
     /* ── TEXTO SOBRE OSCURO ──────────────────────────────────── */
-    /* Tres niveles, los tres verificados contra --c-primary.
-       No inventar alfas nuevas: si hace falta otro nivel, se agrega acá. */
+    /* Tres niveles, verificados contra --c-primary (y más holgados sobre
+       --c-deep). No inventar alfas nuevas: si hace falta otro nivel, se
+       agrega acá. */
     --c-on-dark-1: rgba(255, 255, 255, 0.92);
     /* 14.95:1 — titulares y texto principal */
-    --c-on-dark-2: rgba(255, 255, 255, 0.72);
-    /*  9.52:1 — texto de apoyo */
+    --c-on-dark-2: rgba(255, 255, 255, 0.74);
+    /*  9.9:1 — texto de apoyo */
     --c-on-dark-3: rgba(255, 255, 255, 0.62);
     /*  7.37:1 — metadatos, rótulos. Es el mínimo permitido. */
     --c-on-dark-icono: rgba(255, 255, 255, 0.28);
-    /*  Solo para iconografia decorativa sobre oscuro. NO usar en texto: a este
-        contraste no se lee, y por eso no esta en la escala de los tres de
-        arriba, que si son para contenido. */
+    /*  Solo para iconografia decorativa sobre oscuro. NO usar en texto. */
 
     --c-text-white: #ffffff;
 
     /* ── SUPERFICIES Y BORDES SOBRE OSCURO ───────────────────── */
-    --c-surface-dark-1: rgba(255, 255, 255, 0.05);
+    --c-surface-dark-1: rgba(255, 255, 255, 0.04);
     --c-surface-dark-2: rgba(255, 255, 255, 0.08);
     --c-border-dark: rgba(255, 255, 255, 0.12);
     --c-border-dark-strong: rgba(255, 255, 255, 0.22);
-    --c-border-dark-hover: rgba(255, 255, 255, 0.40);
+    --c-border-dark-hover: rgba(255, 255, 255, 0.45);
     --c-surface-dark-sunk: rgba(0, 0, 0, 0.20);
-    /* Banda hundida dentro de un fondo oscuro (pie del footer) */
+    --c-linea-plano: rgba(255, 255, 255, 0.045);
+    /* La retícula de plano (.sec--plano): textura, no contenido */
 
     /* ── BORDES SOBRE CLARO ──────────────────────────────────── */
-    --c-border: #dce1ea;
-    --c-border-light: #edf0f5;
+    --c-border: #dce2e9;
+    /* Gris estructural: los filetes de la retícula */
+    --c-border-light: #e9edf2;
+    --c-border-strong: #b6c0cc;
+    /* Borde de un control que tiene que verse como control (botón outline):
+       3.1:1 sobre blanco, lo que pide WCAG 1.4.11 */
 
     /* ── TRANSPARENCIAS ──────────────────────────────────────── */
     /*  Un velo o un tinte de un color de marca no lleva rgba() literal: se
@@ -105,91 +116,71 @@
     --c-info-border: #c8dced;
 
     /* ── TIPOGRAFÍA ──────────────────────────────────────────── */
-    --font-ui: var(--font-montserrat);
-    /* La define <Font> en BaseLayout (astro.config.mjs → fonts), con su fallback métrico */
+    /*  Dos familias y ninguna más. Manrope para titulares y cifras: geométrica
+        y con carácter a tamaño grande. Inter para texto, navegación e
+        interfaz: neutra y muy legible a 13–17px. Las dos las define <Font> en
+        BaseLayout (astro.config.mjs → fonts), con su fallback métrico. */
+    --font-display: var(--font-manrope);
+    --font-ui: var(--font-inter);
     --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-    /*  Escala de texto — 7 pasos, con 12px como piso.
-        Calibrada sobre el uso real: los pasos caen donde ya había masa,
-        salvo en el extremo chico, que sube. El sitio tenía 29 tamaños
-        distintos entre 9.3px y 16px; el más repetido de todos era 12.5px
-        y el rótulo de sección estaba en 10.4px en caja alta. Demasiado
-        chico para el público que lee esto.
-
-        No hay paso de 11px ni para los rótulos en caja alta: en móvil, que
-        es donde se abre el sitio desde los QR de obra y de feria, 11px
-        espaciados no se leen a pleno sol. Nada en el sitio baja de 12px. */
+    /*  Escala de texto — 7 pasos, con 12px como piso: en móvil, que es donde
+        se abre el sitio desde los QR de obra y de feria, menos de 12px no se
+        lee a pleno sol. */
     --fs-xs: 0.75rem;
     /* 12px — rótulos en caja alta, metadatos, pies de foto. El mínimo. */
     --fs-sm: 0.8125rem;
     /* 13px — texto secundario */
-    --fs-base: 0.875rem;
-    /* 14px — cuerpo en tarjetas */
-    --fs-md: 1rem;
-    /* 16px — cuerpo principal (antes 14.4–15.6px) */
-    --fs-lg: 1.125rem;
-    /* 18px — párrafo destacado */
-    --fs-xl: 1.375rem;
-    /* 22px — h3 */
-    --fs-2xl: clamp(1.5rem, 2.6vw, 2rem);
-    /* 24–32px — h2 */
+    --fs-base: 0.9375rem;
+    /* 15px — cuerpo en tarjetas, navegación, botones */
+    --fs-md: 1.0625rem;
+    /* 17px — cuerpo principal */
+    --fs-lg: 1.1875rem;
+    /* 19px — párrafo destacado, bajada de un título */
+    --fs-xl: 1.5rem;
+    /* 24px — h3 */
+    --fs-2xl: clamp(1.625rem, 1.1rem + 1.6vw, 2.25rem);
+    /* 26–36px — subtítulo grande, lema del pie */
 
-    --fs-title: clamp(1.3rem, 2.2vw, 1.7rem);
-    /* 21–27px — título de bloque dentro de una ficha (servicio, proyecto) */
+    --fs-title: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+    /* 24–32px — título de bloque dentro de una ficha (servicio, proyecto) */
 
     /*  Display — fuera de la escala de texto, siempre fluido. */
-    --fs-display: clamp(2rem, 4vw, 3rem);
-    /* 32–48px — h1 de páginas interiores */
-    --fs-display-lg: clamp(2.25rem, 5vw, 3.75rem);
-    /* 36–60px — h1 de la cabecera de página (.page-hero-title). Antes era un
-       clamp escrito en el componente, fuera de los tokens. */
+    --fs-display: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    /* 32–56px — cifras y títulos intermedios */
+    --fs-display-lg: clamp(2.25rem, 1.2rem + 3.8vw, 4.5rem);
+    /* 36–72px — h1 de la cabecera de página (.page-hero-title) */
     --fs-decorativo: clamp(12rem, 30vw, 22rem);
     /* 192–352px — el "404" de fondo de la página de error. No es texto que
-       se lea (es un ::before): por eso no cuenta en la escala. */
-    --fs-section: clamp(1.75rem, 3vw, 2.75rem);
-    /* 28–44px — h2 de sección (.sh-title). Subió ~6% el tope: es el escalón
-       que da el "tipografía grande" de la referencia sin tocar ningún layout. */
-    --fs-hero: clamp(1.25rem, 4.3vw, 3.5rem);
-    /* 20–56px — h1 del home. Arriba se queda en 3.5rem: con las cifras en
-       banda debajo el titular tiene todo el ancho, y 3.8rem se comían la
-       pantalla.
+       se lea: por eso no cuenta en la escala. */
+    --fs-section: clamp(2rem, 1.2rem + 2.9vw, 3.75rem);
+    /* 32–60px — h2 de sección (.sh-title) */
+    --fs-cifra: clamp(2.75rem, 1.6rem + 4vw, 5.5rem);
+    /* 44–88px — las cifras de la banda corporativa */
+    --fs-hero: clamp(2.125rem, 1.15rem + 4.7vw, 5.75rem);
+    /* 34–92px — h1 del home. El piso sale de la palabra más larga del titular
+       ("infraestructura", 15 letras): a 34px mide unos 300px y un teléfono de
+       360px deja 320 de ancho útil. */
 
-       Abajo, 20px. Con 16px el titular quedaba más chico que el párrafo
-       que lo sigue (18px) y la jerarquía se leía al revés. Más de 20 no
-       entra: "CONSTRUIMOS CONFIANZA" mide unos 320px a ese tamaño y un
-       teléfono de 360px deja 320 de ancho útil. Si aun así no cabe, la
-       línea se parte (flex-wrap en .hero-line) en vez de recortarse. */
-
-    /*  Pesos. El sitio usaba 700 en 77 lugares y 300/400/500 en 10:
-        cuando casi todo es bold, no hay jerarquía, hay volumen parejo.
-        Estos cuatro cubren todo; no usar otros. */
+    /*  Pesos. Cuatro cubren todo; no usar otros. Los titulares van en 700:
+        Manrope en 800 a 60px se cierra y pierde el aire entre letras. */
     --fw-normal: 400;
     --fw-medium: 500;
     --fw-semibold: 600;
     --fw-bold: 700;
     --fw-display: 800;
 
-    /*  Tracking. Antes había 28 valores distintos. En em, no en px,
-        para que escale con el tamaño de fuente. */
-    --ls-tight: -0.02em;
+    /*  Tracking. En em, no en px, para que escale con el tamaño de fuente. */
+    --ls-tight: -0.025em;
     /* titulares grandes */
-    --ls-label: 0.14em;
-    /* rótulos en caja alta, tamaños 11–14px */
-    --ls-ui: 0.06em;
-    /* caja alta en botones, menús y etiquetas cortas, 12–14px */
-    --ls-wide: 0.03em;
-    /* caja alta a tamaño display. NO usar --ls-label acá: 0.14em sobre
-       una palabra de 60px son 8.5px por carácter y revienta el ancho
-       de la línea. El tracking en caja alta tiene que aflojar a medida
-       que el tamaño sube, no mantenerse proporcional. */
+    --ls-label: 0.12em;
+    /* rótulos en caja alta, tamaños 12–14px */
+    --ls-ui: 0.05em;
+    /* caja alta corta: números de índice, etiquetas */
+    --ls-wide: 0.02em;
 
     /* ── ESPACIADO ───────────────────────────────────────────── */
-    /*  Escala de 4px. Siete pasos de componente + cuatro de layout.
-        Antes: 106 valores de padding, 29 de gap, 24 de margin-bottom.
-
-        Incluye 20px aunque rompa la serie "redonda": sin ese paso,
-        45 declaraciones existentes caían a 16px y el layout se movía
-        en media docena de componentes sin ninguna ganancia. */
+    /*  Escala de 4px. Siete pasos de componente + cuatro de layout. */
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 12px;
@@ -198,73 +189,62 @@
     --sp-6: 24px;
     --sp-7: 32px;
 
-    /* Pasos de layout: separaciones entre bloques y respiración de sección.
-       Se incluye 40px a propósito — es el gutter del contenedor y un gap
-       muy usado; forzarlo a 32 o a 48 movía el layout sin necesidad. */
+    /* Pasos de layout: separaciones entre bloques y respiración de sección. */
     --sp-l1: 40px;
     --sp-l2: 48px;
     --sp-l3: 64px;
     --sp-l4: 96px;
 
-    /*  Respiración vertical de sección.
+    /*  Respiración vertical de sección. Fluida: 80px en teléfono, 152 en un
+        monitor grande. El aire entre secciones es lo que deja que cada una
+        se lea como una composición y no como una franja más. */
+    --section-py: clamp(80px, 5rem + 4.5vw, 152px);
+    --section-py-sm: 72px;
 
-        Eran 96px en escritorio y 60 en móvil. Con seis secciones
-        alternando claro y oscuro, ese aire no alcanzaba: el contraste
-        de fondo marca el corte, pero sin margen suficiente las
-        secciones se leen pegadas y el cambio de color parece una
-        franja más que un respiro.
+    /* ── CONTENEDOR Y RETÍCULA ───────────────────────────────── */
+    --container: 1360px;
+    /* Ancho máximo del contenido, con el margen incluido */
+    --gutter: clamp(20px, 4vw, 56px);
+    /* Margen lateral fluido */
+    --grid-gap: clamp(20px, 2.4vw, 40px);
+    /* Separación de las columnas de una composición editorial */
 
-        --section-py-sm llevaba declarado desde el inicio con CERO
-        usos. Ahora tiene su trabajo: es la variante de móvil. */
-    --section-py: 128px;
-    --section-py-sm: 80px;
+    --header-h: 80px;
+    --header-h-compacta: 68px;
 
     /* ── PRESUPUESTO DE ORNAMENTO ────────────────────────────── */
-    /*  Estos cuatro valores son el techo, no una sugerencia.
+    /*  Estos valores son el techo, no una sugerencia.
 
-        El sitio tenia 25 sombras distintas contra estos 2 tokens, 9
-        radios contra 1, y 25 duraciones de transicion. Trece de esas
-        sombras estaban dentro de ESTE archivo: cada componente del
-        chrome se habia inventado su propia elevacion, con cuatro
-        familias de color de sombra (navy, azul, naranja, verde).
-
-        Reglas:
         · Elevacion: --shadow-card y --shadow-card-hover. Nada mas.
           Si algo necesita destacarse y no es una superficie que flota,
           no lleva sombra: lleva contraste, borde o espacio.
         · Radio: --radius-sm para controles y --radius para superficies.
           Unicas excepciones, 50% para lo que es un punto o un numero en
           circulo (vinetas, pasos del Canal) y el 1px del anillo de foco.
-        · Movimiento: --t para cambios de estado, --t-slow SOLO para
-          el zoom de imagen en tarjetas. Dos duraciones honestas baten
-          a una sola mentirosa: forzar 240ms sobre un zoom de foto lo
-          vuelve un tiron.
-        · Excepciones nombradas, y son estas tres: el Ken Burns de 8s
-          del page-hero, los 80ms de .btn:active y el max-height del
-          acordeon movil. */
-    --t: 240ms ease;
-    --t-slow: 650ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        · Movimiento: --t para cambios de estado (200–400ms), --t-slow SOLO
+          para el zoom de imagen, y --t-entrada para lo que aparece al
+          hacer scroll (500–900ms). --ease-salida es la curva de todas las
+          entradas: arranca rápido y frena, sin rebote. */
+    --ease-salida: cubic-bezier(0.16, 0.84, 0.3, 1);
+    --t: 280ms var(--ease-salida);
+    --t-slow: 800ms var(--ease-salida);
+    --t-entrada: 760ms;
 
-    --shadow-card: 0 2px 16px rgba(20, 23, 45, 0.07);
-    --shadow-card-hover: 0 8px 32px rgba(20, 23, 45, 0.13);
+    --shadow-card: 0 1px 2px rgba(11, 20, 36, 0.04), 0 8px 24px rgba(11, 20, 36, 0.06);
+    --shadow-card-hover: 0 2px 4px rgba(11, 20, 36, 0.05), 0 18px 44px rgba(11, 20, 36, 0.12);
 
     /*  Dos radios. --radius-sm (6px) para lo que se toca: botones, campos,
-        pildoras, enlaces del menu. --radius (8px) para lo que contiene:
-        tarjetas, paneles, fotos, avisos y la caja de los iconos.
-
-        Estuvo todo en 2px, y el sitio se leia "en punta": esquinas vivas
-        al lado de iconos de trazo redondeado y contenedores en circulo,
-        tres lenguajes en la misma tarjeta. 6 y 8 suavizan sin volverlo una
-        app: una constructora sigue siendo sobria, y el logo es de rectas. */
+        enlaces del menu. --radius (8px) para lo que contiene: tarjetas,
+        paneles, fotos, avisos y la caja de los iconos. Suavizan sin volverlo
+        una app: una constructora sigue siendo sobria, y el logo es de rectas.
+        Las fotos a sangre de una composición editorial no llevan radio. */
     --radius-sm: 6px;
     --radius: 8px;
 
     /*  Área táctil mínima de un enlace de texto suelto (WCAG 2.5.8, nivel
-        AA). Los botones e iconos ya van a 44px; esto es para los enlaces
-        en lista, que con 13–14px de texto quedaban en 21–22px de alto. */
+        AA). Los botones e iconos ya van a 44px o más. */
     --tap-min: 24px;
 
-    --z-topbar: 1001;
     --z-header: 1000;
     --z-mobile-menu: 1002;
     --z-float: 999;
@@ -276,7 +256,7 @@
      sm    640px  → teléfono grande
      md    768px  → frontera móvil / escritorio (nav a hamburguesa)
      lg   1024px  → escritorio
-     xl   1100px  → nav condensado en portátiles
+     xl   1180px  → la cabecera pasa al menú móvil
 
   El par es siempre max-width:(N - 0.02px) / min-width:N.
 
@@ -349,9 +329,10 @@ h3,
 h4,
 h5,
 h6 {
-    font-family: var(--font-ui);
+    font-family: var(--font-display);
     font-weight: var(--fw-bold);
     line-height: 1.2;
+    letter-spacing: var(--ls-tight);
     color: var(--c-text-heading);
     margin: 0 0 var(--sp-4);
 }
@@ -404,9 +385,10 @@ button {
 
 /* ══════════════════════════════════════════════════════════════
    3. SECCIONES
-   Uso: <section class="sec sec--white|sec--muted|sec--dark">
+   Uso: <section class="sec sec--white|sec--muted|sec--dark|sec--deep">
 ══════════════════════════════════════════════════════════════ */
 .sec {
+    position: relative;
     padding: var(--section-py) 0;
     width: 100%;
 }
@@ -424,97 +406,135 @@ button {
     color: var(--c-text-white);
 }
 
-/* Adaptaciones de texto en sección oscura */
-/*  El rótulo y su guion van en naranja sobre oscuro, como el eyebrow del hero
-    del home: 6.03:1 sobre --c-primary, que pasa AA a 11px. Antes iba en gris
-    con un guion casi invisible, y con seis secciones alternadas la marca solo
-    aparecía en las claras. */
-.sec--dark .sh-label {
-    color: var(--c-accent);
-}
-
-.sec--dark .sh-title {
+/*  El azul más profundo: bandas de cifras, mapa y pie. Dos oscuros seguidos
+    (--dark y --deep) se distinguen entre sí sin meter un tercer color. */
+.sec--deep {
+    background: var(--c-deep);
     color: var(--c-text-white);
 }
 
-.sec--dark .sh-desc {
+/*  Sobre oscuro el rótulo va en blanco atenuado y lo naranja es solo el
+    filete y el número: el naranja es el 5% de la página, no el color de
+    todo texto pequeño. */
+.sec--dark .sh-label,
+.sec--deep .sh-label {
     color: var(--c-on-dark-2);
+}
+
+.sec--dark .sh-title,
+.sec--deep .sh-title {
+    color: var(--c-text-white);
+}
+
+.sec--dark .sh-desc,
+.sec--deep .sh-desc {
+    color: var(--c-on-dark-2);
+}
+
+/*  Retícula de plano: líneas finas cada 96px, como el papel milimetrado de
+    un plano de obra. Es textura, va detrás del contenido y solo en secciones
+    oscuras, donde un 4% de blanco no compite con el texto. */
+.sec--plano {
+    background-image:
+        linear-gradient(var(--c-linea-plano) 1px, transparent 1px),
+        linear-gradient(90deg, var(--c-linea-plano) 1px, transparent 1px);
+    background-size: var(--sp-l4) var(--sp-l4);
+    background-position: center top;
 }
 
 /* ══════════════════════════════════════════════════════════════
    4. COMPONENTE: SECTION HEADER  (.sh-*)
 
-   <div class="sh  sh--left | sh--center  sh--narrow | sh--medium">
-     <p  class="sh-label">Etiqueta</p>
+   <div class="sh  sh--center  sh--narrow | sh--medium">
+     <p  class="sh-label"><span class="sh-num">02</span>Etiqueta</p>
      <h2 class="sh-title">Título</h2>
      <p  class="sh-desc">Descripción</p>
    </div>
+
+   .sh-num es opcional: la numeración técnica del home ("02 ── Servicios").
 ══════════════════════════════════════════════════════════════ */
 .sh {
-    margin-bottom: var(--sp-l2);
+    margin-bottom: var(--sp-l3);
 }
 
 .sh--narrow {
-    max-width: 520px;
+    max-width: 560px;
 }
 
 .sh--medium {
-    max-width: 720px;
+    max-width: 820px;
 }
 
 /* Etiqueta */
 .sh-label {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-xs);
+    gap: var(--sp-3);
+    font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--c-secondary);
-    margin-bottom: var(--sp-3);
+    margin-bottom: var(--sp-5);
     line-height: 1;
 }
 
-/*  Un solo guion, siempre delante: con seis cabeceras iguales en el home,
-    un guion a cada lado convertía la decoración en ruido. */
+/*  Un solo filete, siempre delante del texto. Con número, el número va antes
+    del filete (order: -1): "02 ── Servicios", como la cota de un plano. */
 .sh-label::before {
     content: '';
     display: block;
-    width: 24px;
-    height: 2px;
+    width: var(--sp-7);
+    height: 1px;
     background: var(--c-accent);
     flex-shrink: 0;
 }
 
+.sh-num {
+    order: -1;
+    font-family: var(--font-display);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--ls-ui);
+    color: var(--c-accent-ink);
+}
+
+.sec--dark .sh-num,
+.sec--deep .sh-num {
+    color: var(--c-accent);
+}
+
 /* Título */
 .sh-title {
+    font-family: var(--font-display);
     font-size: var(--fs-section);
-    font-weight: var(--fw-display);
+    font-weight: var(--fw-bold);
     color: var(--c-text-heading);
-    line-height: 1.15;
-    margin-bottom: var(--sp-4);
+    line-height: 1.06;
+    margin-bottom: var(--sp-5);
     letter-spacing: var(--ls-tight);
+    text-wrap: balance;
 }
 
 /* Descripción */
 .sh-desc {
-    font-size: var(--fs-md);
+    font-size: var(--fs-lg);
     font-weight: var(--fw-normal);
-    line-height: 1.82;
+    line-height: 1.6;
     color: var(--c-text-muted);
     margin-bottom: 0;
+    max-width: 62ch;
+    text-wrap: pretty;
+}
+
+.sh-desc + .sh-desc {
+    margin-top: var(--sp-4);
 }
 
 /* — Alineación — */
 .sh--left,
 .sh:not(.sh--center) {
     text-align: left;
-}
-
-.sh--left .sh-label,
-.sh:not(.sh--center) .sh-label {
-    justify-content: flex-start;
 }
 
 .sh--center {
@@ -525,13 +545,15 @@ button {
 
 .sh--center .sh-label {
     justify-content: center;
-    width: 100%;
+}
+
+.sh--center .sh-desc {
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /*  Cabecera con una acción a la derecha ("Ver todos los proyectos"): el
     título a la izquierda y el botón alineado con la base del texto.
-    Reemplaza la fila centrada que iba debajo de las tarjetas y que obligaba a
-    bajar hasta el final para llegar al listado.
 
       <div class="sh sh--row">
         <div class="sh-text"> …sh-label, sh-title, sh-desc… </div>
@@ -541,77 +563,116 @@ button {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: var(--sp-6);
+    gap: var(--sp-7);
 }
 
 .sh--row .sh-text {
-    max-width: 720px;
+    max-width: 820px;
     min-width: 0;
 }
 
-.sh--row .btn {
+.sh--row .btn,
+.sh--row .enlace-flecha {
     flex-shrink: 0;
+    margin-bottom: var(--sp-2);
 }
 
 @media (max-width: 767.98px) {
     .sh--row {
         flex-direction: column;
         align-items: flex-start;
+        gap: var(--sp-5);
     }
 }
 
 /* ══════════════════════════════════════════════════════════════
    5. BOTONES
+   Rectos, de 48px de alto y en caja normal: la caja alta espaciada en todo
+   botón era lo que más acercaba el sitio a una plantilla.
+
+   Jerarquía:
+     .btn-accent         la acción comercial de la pantalla (una por vista)
+     .btn-primary        acción principal neutra; sobre oscuro se vuelve blanca
+     .btn-outline        secundaria sobre claro
+     .btn-outline-light  secundaria sobre oscuro o sobre foto
 ══════════════════════════════════════════════════════════════ */
 .btn,
 a.btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
+    gap: var(--sp-3);
+    min-height: 48px;
     padding: var(--sp-3) var(--sp-6);
     font-family: var(--font-ui);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
+    letter-spacing: 0;
     text-decoration: none;
     border-radius: var(--radius-sm);
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: all var(--t);
+    transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
     white-space: nowrap;
-    line-height: 1;
+    line-height: 1.2;
+}
+
+/*  La flecha avanza 4px: dice "esto lleva a otro sitio" sin mover el botón.
+    Solo el último icono, que es la flecha o el símbolo de la acción; uno
+    delante del texto (el escudo del Canal Ético) se queda quieto. */
+.btn svg {
+    flex-shrink: 0;
+    transition: transform var(--t);
+}
+
+.btn:hover svg:last-child {
+    transform: translateX(4px);
 }
 
 /* Primario */
 .btn-primary,
 .btn.btn-primary {
-    background: var(--c-secondary);
+    background: var(--c-primary);
     color: var(--c-text-white);
+    border-color: var(--c-primary);
+}
+
+.btn-primary:hover,
+.btn.btn-primary:hover {
+    background: var(--c-secondary);
     border-color: var(--c-secondary);
 }
 
-/*  Sin sombra: el boton ya cambia de color y sube 1px. Una sombra
-    encima de eso es el tercer aviso del mismo evento. */
-.btn-primary:hover,
-.btn.btn-primary:hover {
-    background: var(--c-primary);
-    border-color: var(--c-primary);
-    transform: translateY(-1px);
+/*  Sobre oscuro un botón azul marino no se ve: el primario pasa a blanco
+    con texto marino (17.6:1). */
+.sec--dark .btn-primary,
+.sec--deep .btn-primary,
+.page-hero .btn-primary {
+    background: var(--c-text-white);
+    color: var(--c-primary);
+    border-color: var(--c-text-white);
+}
+
+.sec--dark .btn-primary:hover,
+.sec--deep .btn-primary:hover,
+.page-hero .btn-primary:hover {
+    background: var(--c-bg-muted);
+    border-color: var(--c-bg-muted);
+    color: var(--c-primary);
 }
 
 /* Outline */
 .btn-outline,
 .btn.btn-outline {
     background: transparent;
-    color: var(--c-secondary);
-    border-color: var(--c-secondary);
+    color: var(--c-primary);
+    border-color: var(--c-border-strong);
 }
 
 .btn-outline:hover,
 .btn.btn-outline:hover {
-    background: var(--c-secondary);
+    background: var(--c-primary);
+    border-color: var(--c-primary);
     color: var(--c-text-white);
 }
 
@@ -625,11 +686,12 @@ a.btn {
 
 .btn-outline-light:hover,
 .btn.btn-outline-light:hover {
-    background: var(--c-border-dark);
-    border-color: color-mix(in srgb, var(--c-text-white) 75%, transparent);
+    background: var(--c-text-white);
+    border-color: var(--c-text-white);
+    color: var(--c-primary);
 }
 
-/* Accent — CTAs muy específicos.
+/* Accent — la llamada a la acción.
    Texto oscuro y no blanco: blanco sobre --c-accent da 2.93:1 y no pasa AA;
    --c-primary sobre el mismo naranja da 6.03:1. */
 .btn-accent,
@@ -644,26 +706,27 @@ a.btn {
     background: var(--c-accent-hover);
     border-color: var(--c-accent-hover);
     color: var(--c-primary);
-    transform: translateY(-1px);
 }
 
 /* Press tactile */
 .btn:active,
 a.btn:active {
-    transform: translateY(1px) scale(0.98) !important;
+    transform: scale(0.98) !important;
     transition-duration: 80ms !important;
 }
 
 /* Tamaños */
 .btn-sm {
+    min-height: 40px;
     padding: var(--sp-2) var(--sp-4);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
+    gap: var(--sp-2);
 }
 
 .btn-lg {
-    padding: var(--sp-4) var(--sp-l1);
-    font-size: var(--fs-base);
-    letter-spacing: var(--ls-ui);
+    min-height: 56px;
+    padding: var(--sp-4) var(--sp-7);
+    font-size: var(--fs-md);
 }
 
 /*  En teléfono un rótulo largo parte línea en vez de salirse de la pantalla:
@@ -674,31 +737,65 @@ a.btn:active {
     a.btn {
         max-width: 100%;
         white-space: normal;
-        line-height: 1.25;
         text-align: center;
     }
 }
 
-/*  Boton a ancho completo, para formularios y paneles.
-
-    Lleva min-height 44px, que es el minimo tactil recomendado, y .btn
-    base se queda en 37: subir .btn movería el layout de todo el sitio a la
-    vez. En un formulario el botón es el objetivo principal, así que este
-    sí lo cumple. */
+/*  Boton a ancho completo, para formularios y paneles. */
 .btn-block {
     width: 100%;
-    min-height: 44px;
 }
 
-/*  El sistema no tenia estado deshabilitado. Cualquier boton que dispare
-    una peticion lo necesita: sin el se puede pulsar dos veces y mandar el
-    formulario duplicado. `progress` y no `not-allowed` porque el caso
-    normal es "esperando respuesta", no "no podes hacer esto". */
+/*  Cualquier boton que dispare una peticion necesita estado deshabilitado:
+    sin el se puede pulsar dos veces y mandar el formulario duplicado.
+    `progress` y no `not-allowed` porque el caso normal es "esperando
+    respuesta", no "no podes hacer esto". */
 .btn:disabled,
 .btn[aria-disabled="true"] {
     opacity: 0.55;
     cursor: progress;
     transform: none;
+}
+
+/* ── Enlace con flecha ──
+   La acción secundaria de un bloque editorial: texto con un filete debajo
+   y una flecha que avanza. Donde un segundo botón competiría con el primero.
+
+     <a class="enlace-flecha" href="…">Conoce INACONS <Icono nombre="flecha-derecha" /></a>
+     <a class="enlace-flecha enlace-flecha--claro" …>   sobre oscuro            */
+.enlace-flecha {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: var(--tap-min);
+    padding-bottom: var(--sp-1);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-semibold);
+    color: var(--c-primary);
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    transition: color var(--t), background-size var(--t);
+}
+
+.enlace-flecha svg {
+    flex-shrink: 0;
+    transition: transform var(--t);
+}
+
+.enlace-flecha:hover {
+    color: var(--c-secondary);
+}
+
+.enlace-flecha:hover svg {
+    transform: translateX(4px);
+}
+
+.enlace-flecha--claro {
+    color: var(--c-text-white);
+}
+
+.enlace-flecha--claro:hover {
+    color: var(--c-accent);
 }
 
 /* ── Control ──
@@ -827,12 +924,8 @@ a.btn:active {
 }
 
 /* ── Card de medio: imagen a sangre + velo + cuerpo anclado abajo ──
-   Es el mismo objeto en el home (servicios y proyectos), en
-   /servicios y en /proyectos: quince instancias del mismo markup de
-   tres nodos escrito cuatro veces, con dos velos distintos y otros
-   dos para el hover. Doce paradas de color para una tarjeta.
-
-   Aca hay UN velo y UN hover. La proporcion se pasa por instancia:
+   Es el mismo objeto en /servicios, en "otros servicios" de la ficha y en
+   los listados. La proporcion se pasa por instancia:
      <a class="card card--media" style="--card-ratio: 4/5">
 
    Markup: ver src/components/MediaCard.astro */
@@ -840,11 +933,12 @@ a.btn:active {
     position: relative;
     display: block;
     overflow: hidden;
-    aspect-ratio: var(--card-ratio, 4/3);
+    aspect-ratio: var(--card-ratio, 4/5);
     text-decoration: none;
-    background: var(--c-primary);
+    background: var(--c-deep);
     border: none;
     box-shadow: none;
+    isolation: isolate;
 }
 
 /*  La proporcion movil viaja como custom property y no como selector
@@ -857,11 +951,7 @@ a.btn:active {
     }
 
     .card-media-body {
-        padding: var(--sp-4);
-    }
-
-    .card-media-title {
-        font-size: var(--fs-sm);
+        padding: var(--sp-5);
     }
 
     /*  La descripcion se queda visible: ocultarla dejaba la tarjeta en
@@ -894,56 +984,65 @@ a.btn:active {
     transform: scale(1.05);
 }
 
+/*  Arriba casi nada: la foto es la protagonista y el velo solo existe donde
+    hay texto. El contraste del texto lo garantiza el fondo del cuerpo, no
+    este degradado. */
 .card-media-overlay {
     position: absolute;
     inset: 0;
     z-index: 1;
     background: linear-gradient(to top,
-            color-mix(in srgb, var(--c-primary) 94%, transparent) 0%,
-            color-mix(in srgb, var(--c-primary) 55%, transparent) 50%,
-            color-mix(in srgb, var(--c-primary) 18%, transparent) 100%);
+            color-mix(in srgb, var(--c-deep) 88%, transparent) 0%,
+            color-mix(in srgb, var(--c-deep) 30%, transparent) 55%,
+            color-mix(in srgb, var(--c-deep) 6%, transparent) 100%);
 }
 
 /*  El velo degradado de arriba NO garantiza contraste: es un degradado
-    sobre una foto, y lo que vale depende de cuanto texto haya.
-
-    Medido a 375px con un titulo de obra publica real de 236 caracteres:
-    el cuerpo crecia hasta 315px dentro de una tarjeta de 320 y su borde
-    superior quedaba donde el velo vale 0.11 — blanco a 1.68:1 sobre un
-    cielo, 2.29:1 sobre hormigon. Ilegible, y un caracter mas lo
-    recortaba en silencio.
-
-    Este fondo es del cuerpo, no de la tarjeta: crece con el texto y no
-    depende de que foto haya detras. */
+    sobre una foto, y lo que vale depende de cuanto texto haya. Este fondo
+    es del cuerpo, no de la tarjeta: crece con el texto y no depende de que
+    foto haya detras. */
 .card-media-body {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
     z-index: 2;
-    padding: var(--sp-6);
+    padding: var(--sp-7) var(--sp-6) var(--sp-6);
     background: linear-gradient(to top,
-            color-mix(in srgb, var(--c-primary) 92%, transparent) 0%,
-            color-mix(in srgb, var(--c-primary) 92%, transparent) 72%,
+            color-mix(in srgb, var(--c-deep) 92%, transparent) 0%,
+            color-mix(in srgb, var(--c-deep) 86%, transparent) 70%,
             transparent 100%);
 }
 
-/*  Tres lineas, y despues puntos suspensivos.
+/*  Filete naranja que crece al pasar: el mismo gesto del rótulo de sección,
+    y lo único que cambia de color en la tarjeta. */
+.card-media-body::before {
+    content: '';
+    display: block;
+    width: var(--sp-7);
+    height: 2px;
+    margin-bottom: var(--sp-4);
+    background: var(--c-accent);
+    transform-origin: left;
+    transition: transform var(--t);
+}
 
-    Sin esto un titulo real recortaba la tarjeta: medido en el home a
-    375px, un titulo de 158 caracteres daba un cuerpo de 279px dentro de
-    una tarjeta de 223 — 56px de titulo desaparecian por arriba, sin
-    error y sin aviso, porque .card--media tiene overflow:hidden.
+.card--media:hover .card-media-body::before,
+.card--media:focus-visible .card-media-body::before {
+    transform: scaleX(2);
+}
 
-    Hoy los dos proyectos se llaman "Habilitacion Urbana Pucusana" y no
-    pasa. Pasa el dia que entre el tercero. */
+/*  Tres lineas, y despues puntos suspensivos: sin esto un titulo real de
+    obra publica (150 caracteres o mas) recortaba la tarjeta en silencio,
+    porque .card--media tiene overflow:hidden. */
 .card-media-title {
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-semibold);
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
     color: var(--c-text-white);
-    text-transform: uppercase;
-    letter-spacing: var(--ls-wide);
-    margin: 0 0 var(--sp-1);
+    letter-spacing: var(--ls-tight);
+    line-height: 1.15;
+    margin: 0 0 var(--sp-2);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -951,15 +1050,15 @@ a.btn:active {
 }
 
 .card-media-desc {
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     color: var(--c-on-dark-2);
     line-height: 1.55;
     margin: 0;
 }
 
 .card-media-meta {
-    font-size: var(--fs-xs);
-    color: var(--c-on-dark-3);
+    font-size: var(--fs-sm);
+    color: var(--c-on-dark-2);
     margin: 0;
 }
 
@@ -970,22 +1069,15 @@ a.btn:active {
     margin-top: var(--sp-4);
 }
 
-/*  Blanco, no --c-accent. El token garantiza 6.03:1 "sobre --c-primary",
-    pero el fondo real de esta etiqueta no es --c-primary: es una foto con
-    un velo encima. Medido, la etiqueta cae donde el velo vale ~0.72, y
-    ahi el naranja da 2.77:1 sobre un cielo y 3.05:1 sobre arena — a 11px
-    el umbral es 4.5. La garantia del token se calculo contra un fondo
-    plano que este componente no tiene. */
+/*  Blanco, no --c-accent: el fondo real de esta etiqueta es una foto con un
+    velo encima, y ahi el naranja a 12px no llega a 4.5:1. */
 .card-media-tag {
     display: inline-block;
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     text-transform: uppercase;
     letter-spacing: var(--ls-label);
-    color: var(--c-text-white);
-    border: 1px solid var(--c-border-dark-strong);
-    border-radius: var(--radius-sm);
-    padding: var(--sp-1) var(--sp-2);
+    color: var(--c-on-dark-1);
     margin-bottom: var(--sp-2);
 }
 
@@ -1010,22 +1102,163 @@ a.btn:active {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--sp-1);
+    gap: var(--sp-5);
 }
 
 .cards-row > * {
-    flex: 0 1 calc((100% - 2 * var(--sp-1)) / 3);
+    flex: 0 1 calc((100% - 2 * var(--sp-5)) / 3);
 }
 
 @media (max-width: 1023.98px) {
     .cards-row > * {
-        flex-basis: calc((100% - var(--sp-1)) / 2);
+        flex-basis: calc((100% - var(--sp-5)) / 2);
     }
 }
 
 @media (max-width: 639.98px) {
     .cards-row > * {
         flex-basis: 100%;
+    }
+}
+
+/* ── Portafolio de obras (ObraCard.astro) ──
+   Retícula de 12 columnas con fichas de 7 y de 5 que se alternan: la grande
+   apaisada, la chica vertical y desplazada hacia abajo. Dos proyectos dan
+   una composición completa, y cada par nuevo repite el patrón invertido.
+
+     <div class="obras"> <ObraCard … /> … </div>                             */
+.obras {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--sp-l3) var(--grid-gap);
+    align-items: start;
+}
+
+.obra {
+    grid-column: span 7;
+    --obra-ratio: 4 / 3;
+}
+
+.obra:nth-child(4n + 2),
+.obra:nth-child(4n + 3) {
+    grid-column: span 5;
+    --obra-ratio: 4 / 5;
+}
+
+.obra:nth-child(even) {
+    margin-top: var(--sp-l4);
+}
+
+.obra-enlace {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.obra-foto {
+    aspect-ratio: var(--obra-ratio);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--c-border);
+}
+
+.obra-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--t-slow);
+}
+
+.obra-enlace:hover .obra-foto img {
+    transform: scale(1.04);
+}
+
+.obra-ficha {
+    padding-top: var(--sp-5);
+}
+
+.obra-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+    margin: 0 0 var(--sp-3);
+    padding-bottom: var(--sp-3);
+    border-bottom: 1px solid var(--c-border);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+}
+
+.obra-meta > :last-child {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.obra-num {
+    font-family: var(--font-display);
+    font-weight: var(--fw-bold);
+    color: var(--c-accent-ink);
+}
+
+.obra-titulo {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-title);
+    line-height: 1.12;
+    text-wrap: balance;
+    transition: color var(--t);
+}
+
+.obra-enlace:hover .obra-titulo {
+    color: var(--c-secondary);
+}
+
+.obra-lugar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-base);
+    color: var(--c-text-muted);
+}
+
+.obra-lugar svg {
+    flex-shrink: 0;
+    color: var(--c-accent-ink);
+}
+
+.obra-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-semibold);
+    color: var(--c-primary);
+}
+
+.obra-cta svg {
+    transition: transform var(--t);
+}
+
+.obra-enlace:hover .obra-cta svg {
+    transform: translateX(4px);
+}
+
+@media (max-width: 767.98px) {
+    /*  Una sola columna de verdad: con las doce, once separaciones de 48px
+        ya medían más que la pantalla y la página desbordaba a lo ancho. */
+    .obras {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--sp-l2);
+    }
+
+    .obra,
+    .obra:nth-child(n) {
+        grid-column: 1 / -1;
+        margin-top: 0;
+        --obra-ratio: 4 / 3;
     }
 }
 
@@ -1045,7 +1278,7 @@ a.btn:active {
 .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--sp-1);
+    gap: var(--sp-5);
 }
 
 @media (min-width: 768px) and (max-width: 1023.98px) {
@@ -1086,7 +1319,8 @@ a.btn:active {
 
 .stat-num {
     display: block;
-    font-family: var(--font-ui);
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
     font-size: var(--fs-2xl);
     font-weight: var(--fw-display);
     color: var(--c-text-heading);
@@ -1396,181 +1630,214 @@ a.btn:active {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   7. COMPONENTE: PAGE HERO
-   Compartido por todas las páginas internas.
-   La imagen de fondo se define en cada página con .page-hero-bg.
+   7. COMPONENTE: PAGE HERO (PageHero.astro)
+   Cabecera de las páginas interiores. La cabecera del sitio es transparente
+   y va encima: por eso el contenido baja --header-h antes de empezar.
 
-   <section class="page-hero">
-     <div class="page-hero-bg"></div>
-     <div class="page-hero-overlay"></div>
-     <div class="page-hero-content">
-       <nav class="breadcrumb">…</nav>
-       <h1 class="page-hero-title">Título</h1>
-       <p class="page-hero-subtitle">Subtítulo</p>
-     </div>
-   </section>
+   min-height y no height: el título de una ficha puede ocupar tres líneas
+   y con alto fijo se montaba bajo la cabecera.
 ══════════════════════════════════════════════════════════════ */
 .page-hero {
     position: relative;
-    height: 80vh;
-    min-height: 480px;
+    min-height: clamp(480px, 74svh, 780px);
     display: flex;
     align-items: flex-end;
     overflow: hidden;
+    isolation: isolate;
+    background: var(--c-deep);
+    color: var(--c-text-white);
 }
 
-/*  Variante compacta para páginas de menor jerarquía.
-
-    Declaraba exactamente los mismos valores que .page-hero, en los dos
-    breakpoints: era un modificador muerto y la prop `size` de PageHero
-    no producía ninguna diferencia. Con 80vh, en un portátil de 900px
-    son 720px de foto y frase de marca antes del primer dato útil — y
-    lo llevaban las cinco páginas interiores por igual, incluida
-    /contacto, donde el formulario quedaba bajo el pliegue.
-
-    80vh se reserva para las páginas donde el hero ES el mensaje
-    (/nosotros, /sostenibilidad, las fichas). Un listado o un
-    formulario usa --sm. */
+/*  Variante compacta: listados y formularios, donde lo útil está debajo y
+    el hero no es el mensaje. */
 .page-hero--sm {
-    height: 58vh;
-    min-height: 380px;
+    min-height: clamp(400px, 56svh, 580px);
 }
 
 /* Es un <img> (PageHero.astro): el LCP de la página, con srcset y prioridad alta. */
 .page-hero-bg {
     position: absolute;
     inset: 0;
+    z-index: -2;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    animation: hero-asentar 1400ms var(--ease-salida) both;
 }
 
+/*  La foto llega un 4% ampliada y se asienta: el único movimiento de la
+    cabecera, y termina antes de que se empiece a leer. */
+@keyframes hero-asentar {
+    from { transform: scale(1.04); }
+    to   { transform: scale(1); }
+}
+
+/*  Dos velos: uno vertical que oscurece arriba (donde va la cabecera del
+    sitio, en blanco) y abajo (donde va el título), y uno horizontal que
+    protege la columna de texto y deja la foto limpia a la derecha. */
 .page-hero-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom,
-            color-mix(in srgb, var(--c-primary) 30%, transparent) 0%,
-            color-mix(in srgb, var(--c-primary) 65%, transparent) 60%,
-            color-mix(in srgb, var(--c-primary) 95%, transparent) 100%);
+    z-index: -1;
+    background:
+        linear-gradient(to bottom,
+            color-mix(in srgb, var(--c-deep) 62%, transparent) 0%,
+            color-mix(in srgb, var(--c-deep) 18%, transparent) 30%,
+            color-mix(in srgb, var(--c-deep) 50%, transparent) 62%,
+            color-mix(in srgb, var(--c-deep) 94%, transparent) 100%),
+        linear-gradient(90deg,
+            color-mix(in srgb, var(--c-deep) 62%, transparent) 0%,
+            color-mix(in srgb, var(--c-deep) 20%, transparent) 55%,
+            transparent 100%);
 }
 
 .page-hero-content {
     position: relative;
-    z-index: 2;
     width: 100%;
-    max-width: 1200px;
+    max-width: var(--container);
     margin: 0 auto;
-    padding: 0 var(--sp-l1) var(--sp-l2);
+    padding: calc(var(--header-h) + var(--sp-l2)) var(--gutter) var(--sp-l3);
+}
+
+/*  Filete de cierre con una marca naranja al inicio: la cota del plano. */
+.page-hero-content::after {
+    content: '';
+    display: block;
+    height: 1px;
+    margin-top: var(--sp-l1);
+    background: linear-gradient(90deg, var(--c-accent) 0 var(--sp-l3), var(--c-border-dark-strong) var(--sp-l3) 100%);
 }
 
 .page-hero-title {
+    font-family: var(--font-display);
     font-size: var(--fs-display-lg);
     font-weight: var(--fw-bold);
     color: var(--c-text-white);
-    line-height: 1.1;
+    line-height: 1.04;
     letter-spacing: var(--ls-tight);
-    margin-bottom: var(--sp-3);
+    margin-bottom: var(--sp-5);
+    max-width: 20ch;
+    text-wrap: balance;
+    animation: entrada-subir 800ms var(--ease-salida) 120ms both;
 }
 
 .page-hero-subtitle {
-    font-size: var(--fs-base);
-    color: var(--c-on-dark-3);
+    font-size: var(--fs-lg);
+    color: var(--c-on-dark-2);
     font-weight: var(--fw-normal);
-    letter-spacing: var(--ls-wide);
+    line-height: 1.55;
+    max-width: 58ch;
     margin: 0;
+    animation: entrada-subir 800ms var(--ease-salida) 240ms both;
+}
+
+/*  Entrada del texto de cabecera: sube 20px mientras aparece. Es CSS puro,
+    así que sin JavaScript el texto llega igual, y con movimiento reducido
+    no se anima (bloque del final). */
+@keyframes entrada-subir {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* ══════════════════════════════════════════════════════════════
    7b. COMPONENTE: CTA BAND (CtaBand.astro)
-   Cierre de toda página de cara al cliente (regla 8 de CLAUDE.md). Con
-   `image` lleva una foto de fondo bajo un velo; sin ella es la banda lisa.
+   Cierre de toda página de cara al cliente (regla 8 de CLAUDE.md): título
+   grande a la izquierda, acciones a la derecha, sobre la retícula de plano.
+   Con `image` lleva una foto de fondo bajo un velo.
    Vive aquí y no en el componente para que /sistema/ la pinte.
-
-   El velo va de 80% a 90% de --c-primary: con la foto más clara posible el
-   texto de apoyo (--c-on-dark-3) sigue por encima de 4.5:1. Menos velo
-   dejaría ver más foto, pero el texto es el centro de la banda.
 ══════════════════════════════════════════════════════════════ */
 .cta-band {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
 }
 
 .cta-band-media {
     position: absolute;
     inset: 0;
+    z-index: -2;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
+/*  El velo va de 82% a 92%: con la foto más clara posible el texto de apoyo
+    sigue por encima de 4.5:1. */
 .cta-band-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom,
-            color-mix(in srgb, var(--c-primary) 80%, transparent) 0%,
-            color-mix(in srgb, var(--c-primary) 90%, transparent) 100%);
+    z-index: -1;
+    background: linear-gradient(100deg,
+            color-mix(in srgb, var(--c-deep) 92%, transparent) 0%,
+            color-mix(in srgb, var(--c-deep) 82%, transparent) 100%);
 }
 
-.cta-band .container {
-    position: relative;
-    z-index: 1;
+.cta-band-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--sp-l3);
+    align-items: end;
 }
 
-/*  El rótulo naranja pasa AA solo sobre --c-primary liso (6.03:1). Sobre foto,
-    incluso con el velo, medido con las siete fotos que pueden ir de fondo da
-    entre 3.4 y 4.2:1: no llega a 4.5. Con foto va en --c-on-dark-2, que con el
-    pixel más claro de cualquiera de ellas sigue por encima de 6.9:1. El guion
-    delante sigue naranja: es decoración, no texto. */
-.cta-band-media ~ .container .sh-label {
-    color: var(--c-on-dark-2);
+.cta-band .sh {
+    margin-bottom: 0;
+}
+
+.cta-band .sh-title {
+    font-size: var(--fs-display-lg);
+    max-width: 22ch;
 }
 
 .cta-band-actions {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--sp-3);
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: var(--sp-7);
+    padding-left: var(--sp-l1);
+    border-left: 1px solid var(--c-border-dark-strong);
 }
 
-@media (max-width: 767.98px) {
-    .cta-band-actions {
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
+.cta-band--claro .cta-band-actions {
+    border-left-color: var(--c-border);
+}
+
+.cta-band-actions .btn {
+    justify-content: space-between;
+}
+
+@media (max-width: 1023.98px) {
+    .cta-band-grid {
+        grid-template-columns: 1fr;
+        gap: var(--sp-l1);
     }
 
-    .cta-band-actions .btn {
-        width: 100%;
-        max-width: 320px;
-        justify-content: center;
+    .cta-band-actions {
+        padding-left: 0;
+        border-left: none;
+        max-width: 420px;
     }
 }
 
 /* ══════════════════════════════════════════════════════════════
    8. COMPONENTE: BREADCRUMB
    Compartido por todas las páginas internas.
-
-   <nav class="breadcrumb">
-     <a href="./index.html">Inicio</a>
-     <span class="breadcrumb-sep">›</span>
-     <span class="breadcrumb-current">Página actual</span>
-   </nav>
 ══════════════════════════════════════════════════════════════ */
 .breadcrumb {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-2);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    color: var(--c-on-dark-3);
-    margin-bottom: var(--sp-4);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--c-on-dark-2);
+    margin-bottom: var(--sp-6);
 }
 
 .breadcrumb a {
-    color: var(--c-on-dark-3);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--c-on-dark-2);
     text-decoration: none;
     transition: color var(--t);
 }
@@ -1580,227 +1847,43 @@ a.btn:active {
 }
 
 .breadcrumb-sep {
-    color: var(--c-on-dark-icono);
-    font-size: var(--fs-xs);
+    color: var(--c-accent);
 }
 
 .breadcrumb-current {
-    color: var(--c-on-dark-1);
+    color: var(--c-text-white);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   9. LAYOUT: TOP BAR
-══════════════════════════════════════════════════════════════ */
-.top-bar {
-    background: var(--c-primary);
-    border-bottom: 2px solid var(--c-accent);
-    font-family: var(--font-ui);
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: var(--z-topbar);
-    padding: var(--sp-2) 0;
-    transition: transform var(--t);
-}
+   9. LAYOUT: CABECERA
+   Una sola barra. La barra superior que había encima (correo, teléfono,
+   redes) sumaba 42px de altura a cada página y desaparecía al primer píxel
+   de scroll; lo que llevaba vive ahora en el pie, en el menú móvil y en
+   /contacto/, y lo que es una acción (Brochure, Accesos, Contáctanos) va
+   a la derecha de esta barra.
 
-.top-bar.hidden {
-    transform: translateY(-100%);
-}
-
-.top-bar .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.top-bar-left {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-}
-
-.top-bar-contact {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-    font-size: var(--fs-sm);
-    letter-spacing: var(--ls-wide);
-    color: var(--c-on-dark-2);
-    text-decoration: none;
-    transition: color var(--t);
-}
-
-.top-bar-contact:hover { color: var(--c-text-white); }
-
-.top-bar-social {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-}
-
-/*  Pildoras del topbar: "Accesos" (Intranet y Proveedores) y Contactanos.
-    "Canal Etico" vive en el pie, donde tiene su propio boton de acento. */
-.top-bar-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--sp-1) var(--sp-3);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--c-on-dark-2);
-    border: 1px solid var(--c-border-dark-strong);
-    border-radius: var(--radius-sm);
-    transition: background var(--t), color var(--t), border-color var(--t);
-    white-space: nowrap;
-}
-
-.top-bar-pill:hover {
-    background: var(--c-border-dark);
-    color: var(--c-text-white);
-    border-color: var(--c-border-dark-strong);
-}
-
-.top-bar-pill--accent {
-    color: var(--c-accent);
-    border-color: var(--c-accent);
-}
-
-.top-bar-pill--accent:hover {
-    background: var(--c-accent);
-    border-color: var(--c-accent);
-    color: var(--c-primary);
-}
-
-.top-bar-links {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-}
-
-/*  Desplegable "Accesos": un <details>, que abre y cierra sin JavaScript y
-    se anuncia como boton expandible. initAccesos() le suma Esc y el clic
-    fuera. Es para colaboradores y proveedores: va como pildora neutra y no
-    compite con la de acento. */
-.top-bar-accesos {
-    position: relative;
-}
-
-.top-bar-accesos summary {
-    gap: var(--sp-1);
-    cursor: pointer;
-    list-style: none;
-}
-
-.top-bar-accesos summary::-webkit-details-marker {
-    display: none;
-}
-
-.top-bar-accesos-chevron {
-    transition: transform var(--t);
-}
-
-.top-bar-accesos[open] .top-bar-accesos-chevron {
-    transform: rotate(180deg);
-}
-
-.top-bar-accesos[open] summary {
-    background: var(--c-border-dark);
-    color: var(--c-text-white);
-}
-
-.top-bar-accesos-menu {
-    position: absolute;
-    top: calc(100% + var(--sp-2));
-    right: 0;
-    min-width: 200px;
-    padding: var(--sp-2);
-    background: var(--c-primary);
-    border-top: 2px solid var(--c-accent);
-    border-radius: 0 0 var(--radius) var(--radius);
-    box-shadow: var(--shadow-card-hover);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.top-bar-accesos-menu a {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap-min);
-    padding: var(--sp-2) var(--sp-3);
-    font-size: var(--fs-sm);
-    letter-spacing: var(--ls-wide);
-    color: var(--c-on-dark-2);
-    text-decoration: none;
-    border-radius: var(--radius-sm);
-    transition: background var(--t), color var(--t);
-}
-
-.top-bar-accesos-menu a:hover {
-    color: var(--c-text-white);
-    background: color-mix(in srgb, var(--c-accent) 12%, transparent);
-}
-
-.tb-sep {
-    color: var(--c-border-dark-strong);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-normal);
-    user-select: none;
-    line-height: 1;
-}
-
-.top-bar-social a {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-sm);
-    background: var(--c-surface-dark-2);
-    color: var(--c-on-dark-2);
-    text-decoration: none;
-    transition: background var(--t), color var(--t);
-}
-
-.top-bar-social a:hover {
-    background: var(--c-border-dark-strong);
-    color: var(--c-text-white);
-}
-
-.top-bar-right {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-}
-
-/* ══════════════════════════════════════════════════════════════
-   10. LAYOUT: HEADER / NAV
+   Arriba del todo es transparente sobre la foto del hero —todas las páginas
+   abren con una—; al bajar pasa a blanca con el logo a color. La legibilidad
+   arriba la da el velo del hero, no esta barra.
 ══════════════════════════════════════════════════════════════ */
 .header {
-    background: transparent;
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: var(--z-header);
-    padding: var(--sp-4) 0;
-    transition: background var(--t), box-shadow var(--t), padding var(--t), transform var(--t);
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border-bottom: 1px solid var(--c-border-dark);
+    transition: background var(--t), border-color var(--t), height var(--t), transform var(--t);
 }
 
-.header.with-topbar {
-    top: 42px;
-}
-
-/*  El primer valor es un filete de 1px, no una elevacion: separa el
-    header del contenido blanco. El segundo si es sombra, y es el token. */
 .header.scrolled {
+    height: var(--header-h-compacta);
     background: var(--c-bg-white);
-    box-shadow: 0 1px 0 var(--c-border), var(--shadow-card);
-    padding: var(--sp-3) 0;
-    top: 0 !important;
+    border-bottom-color: var(--c-border);
 }
 
 .header.hidden {
@@ -1809,35 +1892,35 @@ a.btn:active {
 
 /*  Oculto al bajar, el header seguía en el orden de tabulación: al volver
     hacia arriba con Shift+Tab el foco caía en enlaces que no se veían (WCAG
-    2.4.11). Si algo de adentro recibe foco, el header vuelve. Lo mismo el
-    top-bar. */
-.header.hidden:focus-within,
-.top-bar.hidden:focus-within {
+    2.4.11). Si algo de adentro recibe foco, el header vuelve. */
+.header.hidden:focus-within {
     transform: none;
 }
 
 /*  Al recorrer la página con el teclado, el navegador desplaza hasta el
-    elemento enfocado; sin esto lo dejaba debajo del header fijo. Mismo
-    margen que ya usa el asistente del Canal Ético para su indicador. */
+    elemento enfocado; sin esto lo dejaba debajo del header fijo. */
 html {
-    scroll-padding-top: calc(var(--sp-l4) + var(--sp-4));
+    scroll-padding-top: calc(var(--header-h) + var(--sp-6));
 }
 
 .header .container {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: var(--sp-7);
+    width: 100%;
 }
 
 /* Logo */
 .logo {
     position: relative;
     display: block;
+    flex-shrink: 0;
     text-decoration: none;
 }
 
 .logo img {
-    height: 38px;
+    height: 40px;
+    width: auto;
 }
 
 .logo-white {
@@ -1861,86 +1944,86 @@ html {
     opacity: 1;
 }
 
-/* Nav links */
-.nav ul {
+/* Nav */
+.nav {
+    margin-left: auto;
+    align-self: stretch;
+}
+
+.nav > ul {
     display: flex;
-    list-style: none;
+    height: 100%;
     gap: var(--sp-7);
 }
 
-.nav a {
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-wide);
-    text-transform: uppercase;
+.nav > ul > li {
+    display: flex;
+    align-items: center;
+}
+
+.nav > ul > li > a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    height: 100%;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-medium);
     color: var(--c-on-dark-1);
     text-decoration: none;
-    position: relative;
     transition: color var(--t);
 }
 
-.nav a::after {
+/*  El indicador va en el borde inferior de la barra, no bajo el texto: la
+    página activa queda marcada sobre la línea que separa cabecera y
+    contenido, como una pestaña. */
+.nav > ul > li > a::after {
     content: '';
     position: absolute;
-    bottom: -4px;
     left: 0;
-    width: 100%;
+    right: 0;
+    bottom: -1px;
     height: 2px;
     background: var(--c-accent);
     transform: scaleX(0);
-    transform-origin: center;
+    transform-origin: left;
     transition: transform var(--t);
 }
 
-.nav a:hover {
+.nav > ul > li > a:hover {
     color: var(--c-text-white);
 }
 
-.nav a:hover::after {
+.nav > ul > li > a:hover::after,
+.nav > ul > li > a[aria-current="page"]::after,
+.dropdown:focus-within > a::after {
     transform: scaleX(1);
 }
 
-/* Página activa via aria-current */
-.nav a[aria-current="page"] {
+.nav > ul > li > a[aria-current="page"] {
     color: var(--c-text-white);
-    font-weight: var(--fw-bold);
+    font-weight: var(--fw-semibold);
 }
 
-.nav a[aria-current="page"]::after {
-    transform: scaleX(1);
-    background: var(--c-accent);
-}
-
-.header.scrolled .nav a[aria-current="page"] {
-    color: var(--c-primary);
-    font-weight: var(--fw-bold);
-}
-
-.header.scrolled .nav a[aria-current="page"]::after {
-    background: var(--c-accent);
-}
-
-.header.scrolled .nav a {
+.header.scrolled .nav > ul > li > a {
     color: var(--c-text-body);
 }
 
-.header.scrolled .nav a:hover {
+.header.scrolled .nav > ul > li > a:hover,
+.header.scrolled .nav > ul > li > a[aria-current="page"] {
     color: var(--c-primary);
 }
 
-/* Dropdown */
+/* ── Desplegable de Servicios ──
+   Un panel claro con las seis líneas en dos columnas: icono, nombre y la
+   frase que la resume. Se abre con :hover y :focus-within, sin JavaScript;
+   initNavDropdown() solo suma Esc. */
 .dropdown {
     position: relative;
 }
 
-.dropdown > a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1);
-}
-
 .nav-chevron {
-    opacity: 0.60;
+    opacity: 0.7;
     flex-shrink: 0;
     transition: transform var(--t);
 }
@@ -1953,24 +2036,19 @@ html {
 .dropdown-menu {
     position: absolute;
     top: 100%;
-    left: 0;
-    background: var(--c-primary);
+    left: calc(-1 * var(--sp-7));
+    z-index: var(--z-header);
+    width: min(680px, calc(100vw - 2 * var(--gutter)));
+    padding: var(--sp-3);
+    background: var(--c-bg-white);
+    border: 1px solid var(--c-border);
     border-top: 2px solid var(--c-accent);
     border-radius: 0 0 var(--radius) var(--radius);
     box-shadow: var(--shadow-card-hover);
-    /* Ancho del rótulo más largo ("Arquitectura y Paisajismo") en una línea */
-    min-width: 210px;
-    width: max-content;
-    max-width: 320px;
-    padding: var(--sp-2);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
-    transition: all var(--t);
-    z-index: var(--z-header);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    transform: translateY(8px);
+    transition: opacity var(--t), transform var(--t), visibility 0s linear 280ms;
 }
 
 .dropdown:hover .dropdown-menu,
@@ -1978,6 +2056,7 @@ html {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+    transition: opacity var(--t), transform var(--t), visibility 0s;
 }
 
 /*  Esc lo cierra aunque el cursor o el foco sigan encima (WCAG 1.4.13): lo
@@ -1986,126 +2065,293 @@ html {
 .dropdown.dropdown--cerrado .dropdown-menu {
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    transform: translateY(8px);
 }
 
 .dropdown.dropdown--cerrado .nav-chevron {
     transform: none;
 }
 
-.dropdown-menu a {
+.dropdown-lista {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-1);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background var(--t);
+}
+
+.dropdown-item:hover,
+.dropdown-item[aria-current="page"] {
+    background: var(--c-bg-muted);
+}
+
+.dropdown-item-icono {
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    color: var(--c-secondary);
+    transition: background var(--t), color var(--t), border-color var(--t);
+}
+
+.dropdown-item:hover .dropdown-item-icono {
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+    color: var(--c-text-white);
+}
+
+.dropdown-item-titulo {
+    display: block;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-semibold);
+    color: var(--c-text-heading);
+    line-height: 1.3;
+}
+
+.dropdown-item-desc {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--c-text-muted);
+}
+
+.dropdown-pie {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-top: var(--sp-3);
+    padding: var(--sp-4) var(--sp-3) var(--sp-2);
+    border-top: 1px solid var(--c-border-light);
+    font-size: var(--fs-sm);
+    color: var(--c-text-muted);
+}
+
+/* ── Acciones de la cabecera ── */
+.header-acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    flex-shrink: 0;
+}
+
+.header-enlace {
+    display: inline-flex;
+    align-items: center;
     gap: var(--sp-2);
-    font-size: var(--fs-xs) !important;
-    letter-spacing: var(--ls-wide);
+    min-height: var(--tap-min);
+    padding: 0;
+    background: none;
+    border: none;
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--c-on-dark-2);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--t);
+}
+
+.header-enlace:hover {
+    color: var(--c-text-white);
+}
+
+.header.scrolled .header-enlace {
+    color: var(--c-text-muted);
+}
+
+.header.scrolled .header-enlace:hover {
+    color: var(--c-primary);
+}
+
+/*  Desplegable "Accesos" (Intranet y Portal de proveedores): un <details>,
+    que abre y cierra sin JavaScript y se anuncia como boton expandible.
+    initAccesos() le suma Esc y el clic fuera. Es para colaboradores y
+    proveedores: va como enlace discreto y no compite con "Contáctanos". */
+.accesos {
+    position: relative;
+}
+
+.accesos summary {
+    list-style: none;
+}
+
+.accesos summary::-webkit-details-marker {
+    display: none;
+}
+
+.accesos-chevron {
+    transition: transform var(--t);
+}
+
+.accesos[open] .accesos-chevron {
+    transform: rotate(180deg);
+}
+
+.accesos-menu {
+    position: absolute;
+    top: calc(100% + var(--sp-4));
+    right: 0;
+    min-width: 220px;
+    padding: var(--sp-2);
+    background: var(--c-bg-white);
+    border: 1px solid var(--c-border);
+    border-top: 2px solid var(--c-accent);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.accesos-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 40px;
     padding: var(--sp-2) var(--sp-3);
-    color: var(--c-on-dark-2) !important;
+    font-size: var(--fs-base);
+    color: var(--c-text-body);
+    text-decoration: none;
     border-radius: var(--radius-sm);
     transition: background var(--t), color var(--t);
 }
 
-.dropdown-menu a:hover {
-    color: var(--c-text-white) !important;
-    background: color-mix(in srgb, var(--c-accent) 12%, transparent) !important;
+.accesos-menu a:hover {
+    color: var(--c-primary);
+    background: var(--c-bg-muted);
 }
 
-.dropdown-menu a svg {
-    flex-shrink: 0;
-    opacity: 0.45;
-    transition: opacity var(--t), color var(--t);
-}
-
-.dropdown-menu a:hover svg {
-    opacity: 0.85;
-    color: var(--c-accent);
-}
-
-.dropdown-menu a::after {
-    display: none !important;
-}
-
-/* Nav condensado en pantallas medianas (1024px laptop).
-   Entre 1024 y 1100 es la combinacion mas apretada del sitio: los
-   enlaces ceden gap y tamano antes que romper a una segunda linea. */
-@media (max-width: 1100px) {
-    .nav ul { gap: var(--sp-5); }
-    .nav a   { font-size: var(--fs-xs); }
-}
-
-/* Toggle mobile */
+/* Botón del menú móvil */
 .menu-toggle {
     display: none;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
+    margin-right: calc(-1 * var(--sp-2));
+    padding: 0;
     background: none;
     border: none;
     color: var(--c-text-white);
     cursor: pointer;
+    flex-shrink: 0;
     transition: color var(--t);
-    padding: 0;
-    flex-shrink: 0;
-}
-
-.menu-toggle svg {
-    width: 24px;
-    height: 24px;
-    display: block;
-    flex-shrink: 0;
 }
 
 .header.scrolled .menu-toggle {
     color: var(--c-primary);
 }
 
-/* ══════════════════════════════════════════════════════════════
-   11. LAYOUT: FOOTER
-══════════════════════════════════════════════════════════════ */
-.footer {
-    background: var(--c-primary);
-    padding: var(--sp-l3) 0 0;
-    font-family: var(--font-ui);
-    position: relative;
+/*  Por debajo de 1180px los cinco enlaces, el desplegable y las tres
+    acciones no caben en una línea: pasa al menú móvil. El brochure y los
+    accesos están dentro de él; el botón de contacto se queda a la vista
+    mientras haya sitio. */
+@media (max-width: 1179.98px) {
+    .nav,
+    .header-acciones .header-enlace,
+    .header-acciones .accesos {
+        display: none;
+    }
+
+    .header-acciones {
+        margin-left: auto;
+        gap: var(--sp-3);
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
 }
 
-/*  Filete plano, no degradado de tres paradas. Rima con el
-    border-bottom del topbar: la pagina queda acotada arriba y abajo
-    por la misma linea de 2px, que es una regla del sistema y no un
-    adorno distinto en cada extremo. */
-.footer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--c-accent);
+/*  .header delante: `a.btn` fija display con más especificidad que una clase
+    sola, y el botón seguía visible empujando el menú fuera de la pantalla. */
+@media (max-width: 479.98px) {
+    .header .header-cta {
+        display: none;
+    }
+
+    .logo img {
+        height: 34px;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   11. LAYOUT: FOOTER
+   Azul profundo, en tres pisos: el lema y la invitación a escribir, las
+   columnas de navegación y contacto, y la línea legal.
+══════════════════════════════════════════════════════════════ */
+.footer {
+    position: relative;
+    background: var(--c-deep);
+    color: var(--c-on-dark-2);
+    border-top: 2px solid var(--c-accent);
+}
+
+.footer-lema {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-7);
+    padding: var(--sp-l3) 0 var(--sp-l2);
+    border-bottom: 1px solid var(--c-border-dark);
+}
+
+.footer-lema-texto {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
+    line-height: 1.2;
+    letter-spacing: var(--ls-tight);
+    color: var(--c-text-white);
+    margin: 0;
+}
+
+/*  Cada frase del lema en su renglón desde tablet; en teléfono fluyen. */
+.footer-lema-texto span {
+    display: block;
+}
+
+.footer-lema-texto span + span {
+    color: var(--c-on-dark-2);
 }
 
 .footer-content {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.4fr;
-    gap: var(--sp-l2);
-    margin-bottom: 0;
+    grid-template-columns: 1.6fr 1fr 1fr 1.4fr 1.2fr;
+    gap: var(--sp-l2) var(--sp-7);
+    padding: var(--sp-l2) 0 var(--sp-l3);
 }
 
-.footer-brand {
-    align-items: flex-start !important;
+.footer-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
 }
 
 .footer-logo img {
     height: 44px;
+    width: auto;
 }
 
-.footer-slogan {
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-wide);
-    line-height: 1.8;
-    color: var(--c-on-dark-2);
-    margin-bottom: var(--sp-6);
+.footer-desc {
+    margin: var(--sp-5) 0 var(--sp-6);
+    max-width: 34ch;
+    font-size: var(--fs-base);
+    line-height: 1.65;
+    color: var(--c-on-dark-3);
 }
 
 .footer-social {
@@ -2113,30 +2359,30 @@ html {
     gap: var(--sp-2);
 }
 
+/*  44px: el mínimo táctil. Borde fino en lugar de caja rellena: tres cajas
+    grises seguidas pesaban más que el propio logo. */
 .footer-social a {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 1px solid var(--c-border-dark-strong);
     border-radius: var(--radius-sm);
-    background: var(--c-surface-dark-2);
     color: var(--c-on-dark-2);
     text-decoration: none;
-    transition: background var(--t), color var(--t);
+    transition: background var(--t), color var(--t), border-color var(--t);
 }
 
 .footer-social a:hover {
-    background: var(--c-border-dark-strong);
-    color: var(--c-text-white);
+    background: var(--c-text-white);
+    border-color: var(--c-text-white);
+    color: var(--c-primary);
 }
 
-.footer-section {
-    display: flex;
-    flex-direction: column;
-}
-
+/* h2 y no h3: el pie no cuelga de ninguna sección de la página. */
 .footer-section h2 {
+    font-family: var(--font-ui);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--ls-label);
@@ -2145,75 +2391,79 @@ html {
     margin-bottom: var(--sp-5);
 }
 
-.footer-section ul li {
-    margin-bottom: var(--sp-2);
-    font-size: var(--fs-base);
-    color: var(--c-on-dark-3);
+.footer-section ul {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: var(--sp-2);
 }
 
-/*  Los iconos de correo y telefono del pie. La regla vive aca y no en el
-    layout porque el simbolo lo pinta <Icono>, un componente: un selector
-    escrito en el <style> de la pagina se compilaria con su data-astro-cid y
-    el svg del componente no lo lleva — regla 1 de CLAUDE.md.
-
-    El `li` ya es flex con gap, asi que aqui no hace falta ni margen ni
-    alineacion vertical: los dos iconos los traian en un `style` en linea que
-    no hacia nada. */
-.footer-section ul li svg {
-    color: var(--c-on-dark-icono);
-    flex-shrink: 0;
+.footer-section ul li {
+    font-size: var(--fs-base);
+    line-height: 1.5;
+    color: var(--c-on-dark-3);
 }
 
-/*  Una sede: nombre y dirección en dos líneas, junto al icono de ubicación. */
+/*  min-height: WCAG 2.5.8 pide 24px de área táctil. */
+.footer-section a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    color: var(--c-on-dark-2);
+    text-decoration: none;
+    transition: color var(--t);
+}
+
+.footer-section a:not(.btn):hover {
+    color: var(--c-text-white);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--c-accent);
+}
+
+/*  Una sede: nombre, dirección y zona, en tres renglones. */
 .footer-sede {
     display: flex;
     flex-direction: column;
+    margin: 0;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--c-on-dark-3);
+}
+
+.footer-sede + .footer-sede {
+    margin-top: var(--sp-4);
 }
 
 .footer-sede strong {
     font-weight: var(--fw-semibold);
-    color: var(--c-on-dark-2);
+    color: var(--c-on-dark-1);
 }
 
-/*  min-height: WCAG 2.5.8 pide 24px de área táctil. Con el texto a 14px el
-    enlace medía 22 y la lista no deja el espacio que lo compensaría. */
-.footer-section ul li a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-min);
-    gap: var(--sp-2);
-    color: var(--c-on-dark-3);
-    text-decoration: none;
-    transition: color var(--t), padding-left var(--t);
-}
-
-.footer-section ul li a:hover {
-    color: var(--c-text-white);
-    padding-left: var(--sp-1);
+.footer-contacto {
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--c-border-dark);
+    width: 100%;
 }
 
 /*  Único botón del pie. Es acceso rápido a un canal de denuncias:
     tiene que encontrarse de un vistazo, no leerse en una lista. */
 .footer-ethics {
-    align-self: flex-start;
-    margin-top: var(--sp-6);
+    margin-top: var(--sp-5);
 }
 
 .footer-bottom {
-    background: var(--c-surface-dark-sunk);
-    margin-top: var(--sp-l2);
-    padding: var(--sp-4) 0;
+    border-top: 1px solid var(--c-border-dark);
+    padding: var(--sp-5) 0;
 }
 
+/*  Alineado a la izquierda: en la esquina derecha flota "volver arriba" y
+    tapaba lo que hubiera ahí. */
 .footer-bottom .container {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--sp-2);
+    gap: var(--sp-1) var(--sp-7);
 }
 
 .footer-bottom p {
@@ -2225,7 +2475,7 @@ html {
 .footer-bottom-links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-2) var(--sp-5);
+    gap: var(--sp-2) var(--sp-6);
 }
 
 .footer-bottom-links a {
@@ -2239,32 +2489,56 @@ html {
 }
 
 .footer-bottom-links a:hover {
-    color: var(--c-on-dark-2);
+    color: var(--c-text-white);
 }
 
-/* Back to top */
-/*  Los seis !important de este bloque no defendian de nada: ninguna
-    pagina redefine .back-to-top. Eran de cuando Swiper y Font Awesome
-    peleaban por la cascada. */
+@media (max-width: 1179.98px) {
+    .footer-content {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .footer-lema {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--sp-l2) 0 var(--sp-l1);
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sp-l1) var(--sp-5);
+        padding: var(--sp-l1) 0 var(--sp-l2);
+    }
+
+    .footer-section--ancha {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Volver arriba */
 .back-to-top {
     position: fixed;
-    bottom: var(--sp-7);
-    right: var(--sp-7);
+    bottom: var(--sp-6);
+    right: var(--sp-6);
     z-index: var(--z-float);
     width: 44px;
     height: 44px;
-    background: var(--c-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--c-primary);
     color: var(--c-text-white);
-    border: none;
+    border: 1px solid var(--c-border-dark-strong);
     border-radius: var(--radius-sm);
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--t), visibility var(--t), background var(--t), transform var(--t);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow-card-hover);
+    transition: opacity var(--t), visibility var(--t), background var(--t);
 }
 
 .back-to-top.visible {
@@ -2273,12 +2547,14 @@ html {
 }
 
 .back-to-top:hover {
-    background: var(--c-primary);
-    transform: translateY(-3px);
+    background: var(--c-secondary);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   12. LAYOUT: MOBILE MENU
+   12. LAYOUT: MENÚ MÓVIL
+   Pantalla completa en azul profundo. Los enlaces van en tipografía de
+   titular y numerados, como el índice de un documento: en un teléfono el
+   menú es una página, no una lista de botones.
 ══════════════════════════════════════════════════════════════ */
 body.menu-open {
     overflow: hidden;
@@ -2290,16 +2566,14 @@ body.menu-open {
     inset: 0;
     width: 100%;
     height: 100dvh;
-    max-height: 100dvh;
     z-index: var(--z-mobile-menu);
     visibility: hidden;
     pointer-events: none;
     opacity: 0;
-    /*  Al cerrar, visibility espera a que termine el fundido (retraso de --t).
-        Al abrir no espera: con una transición normal arranca en hidden y
-        focus() sobre el botón de cerrar falla en el mismo instante en que se
-        abre, así que el foco nunca entraba al menú. */
-    transition: opacity var(--t), visibility 0s linear var(--t);
+    /*  Al cerrar, visibility espera a que termine el fundido. Al abrir no
+        espera: con una transición normal arranca en hidden y focus() sobre el
+        botón de cerrar falla en el mismo instante en que se abre. */
+    transition: opacity var(--t), visibility 0s linear 280ms;
 }
 
 .mobile-menu.active {
@@ -2312,346 +2586,221 @@ body.menu-open {
 .mobile-menu-overlay {
     position: absolute;
     inset: 0;
-    background: var(--c-primary);
+    background: var(--c-deep);
 }
 
+/*  Todo el contenido en una sola columna que desplaza: en una pantalla de
+    640px de alto no caben el índice y las acciones a la vez, y con dos
+    zonas (una fija abajo) el índice quedaba en una ranura de tres renglones. */
 .mobile-menu-content {
     position: relative;
+    z-index: 1;
     width: 100%;
     height: 100dvh;
-    max-height: 100dvh;
     display: flex;
     flex-direction: column;
-    z-index: 1;
-    overflow: hidden;
-    background: var(--c-primary);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--c-deep);
 }
 
-/* Header */
 .mobile-menu-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--sp-4) var(--sp-5);
     flex-shrink: 0;
+    height: var(--header-h);
+    padding: 0 var(--gutter);
+    background: var(--c-deep);
+    border-bottom: 1px solid var(--c-border-dark);
 }
 
-/*  El logo vive en el sistema y no en el layout: el <img> lo pinta el layout,
-    pero la regla es de este componente, y así /sistema/ la ve. */
 .mobile-menu-logo {
     display: block;
     line-height: 0;
 }
 
 .mobile-menu-logo img {
-    height: var(--sp-7);
+    height: 34px;
     width: auto;
 }
 
 .mobile-menu-close {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    margin-right: calc(-1 * var(--sp-2));
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--c-surface-dark-2);
-    border: none;
-    border-radius: var(--radius-sm);
-    color: var(--c-text-white);
-    cursor: pointer;
-    transition: background var(--t);
-    flex-shrink: 0;
-}
-
-.mobile-menu-close:hover {
-    background: var(--c-border-dark-strong);
-}
-
-/* Nav */
-.mobile-nav {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: var(--sp-4) var(--sp-3);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-}
-
-.mobile-nav ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-/*  Centrado vertical con margenes automaticos, no con justify-content: en un
-    contenedor que puede desbordar, justify-content:center recorta la parte de
-    arriba y la deja inalcanzable al hacer scroll. `margin:auto` centra cuando
-    sobra sitio y cede cuando falta.
-
-    Va DESPUES de `.mobile-nav ul` a proposito. `.mobile-nav > ul` y
-    `.mobile-nav ul` tienen la misma especificidad -- una clase y un elemento
-    en las dos -- asi que decide el orden, y puesta antes perdia contra el
-    `margin: 0` de arriba sin dar ninguna senal. El selector de hijo directo
-    es para no tocar los submenus. */
-.mobile-nav > ul {
-    margin-block: auto;
-}
-
-.mobile-nav a {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    padding: var(--sp-3) var(--sp-3);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    color: var(--c-text-white);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
-    transition: background var(--t), color var(--t);
-}
-
-.mobile-nav a:hover {
-    background: var(--c-surface-dark-1);
-    color: var(--c-text-white);
-}
-
-.mobile-nav a svg {
-    opacity: 0.5;
-    flex-shrink: 0;
-    color: var(--c-on-dark-2);
-}
-
-/* Dropdown Operaciones */
-.mobile-nav li.mobile-dropdown {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
-
-.mobile-dropdown-toggle {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    padding: var(--sp-3) var(--sp-3);
-    border-radius: var(--radius-sm);
     background: none;
     border: none;
     color: var(--c-text-white);
-    font-family: var(--font-ui);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
     cursor: pointer;
-    width: 100%;
-    text-align: left;
-    transition: background var(--t), color var(--t);
-}
-
-.mobile-dropdown-toggle:hover {
-    background: var(--c-surface-dark-1);
-    color: var(--c-text-white);
-}
-
-.mobile-dropdown-toggle svg:first-child {
-    opacity: 0.45;
     flex-shrink: 0;
+}
+
+.mobile-nav {
+    flex-shrink: 0;
+    padding: var(--sp-4) var(--gutter) var(--sp-6);
+    counter-reset: indice;
+}
+
+.mobile-nav > ul > li {
+    counter-increment: indice;
+    border-bottom: 1px solid var(--c-border-dark);
+}
+
+.mobile-nav > ul > li > a,
+.mobile-dropdown-toggle {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-4);
+    width: 100%;
+    min-height: 60px;
+    padding: var(--sp-4) 0;
+    background: none;
+    border: none;
+    text-align: left;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-tight);
+    line-height: 1.2;
+    color: var(--c-text-white);
+    cursor: pointer;
+}
+
+.mobile-nav > ul > li > a::before,
+.mobile-dropdown-toggle::before {
+    content: counter(indice, decimal-leading-zero);
+    flex-shrink: 0;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--ls-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-accent);
+}
+
+.mobile-nav > ul > li > a[aria-current="page"] {
+    color: var(--c-accent);
 }
 
 .mobile-dropdown-icon {
     margin-left: auto;
-    opacity: 0.35;
-    transition: transform var(--t);
+    align-self: center;
     flex-shrink: 0;
+    color: var(--c-on-dark-3);
+    transition: transform var(--t);
 }
 
 .mobile-dropdown-toggle[aria-expanded="true"] .mobile-dropdown-icon {
     transform: rotate(180deg);
 }
 
-/*  Cerrado no basta con max-height: 0: los seis enlaces seguían recibiendo
-    foco sin verse. visibility: hidden los saca de la tabulación y del lector
-    de pantalla; al cerrar, su transición espera a que termine la del alto,
-    para que la animación se vea. */
+/*  Cerrado no basta con max-height: 0: los enlaces seguían recibiendo foco
+    sin verse. visibility: hidden los saca de la tabulación y del lector de
+    pantalla; al cerrar, su transición espera a que termine la del alto. */
 .mobile-submenu {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 var(--sp-l1);
+    padding-left: calc(var(--sp-4) + 2ch);
     max-height: 0;
     overflow: hidden;
     visibility: hidden;
-    transition: max-height var(--t), visibility 0s linear var(--t);
+    transition: max-height var(--t), visibility 0s linear 280ms;
 }
 
 .mobile-dropdown.open .mobile-submenu {
-    max-height: 320px;
+    max-height: 420px;
     visibility: visible;
+    padding-bottom: var(--sp-4);
     transition: max-height var(--t), visibility 0s;
 }
 
 .mobile-submenu a {
-    font-size: var(--fs-sm) !important;
-    letter-spacing: var(--ls-wide) !important;
-    color: var(--c-on-dark-3) !important;
-    padding: var(--sp-2) var(--sp-3) !important;
-    text-transform: none !important;
-    font-weight: var(--fw-medium) !important;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--fs-md);
+    color: var(--c-on-dark-2);
+    text-decoration: none;
 }
 
-.mobile-submenu a:hover {
-    color: var(--c-text-white) !important;
-    background: var(--c-surface-dark-1) !important;
+.mobile-submenu a:hover,
+.mobile-submenu a[aria-current="page"] {
+    color: var(--c-text-white);
 }
 
-/* Acciones + footer (anclados abajo) */
 .mobile-menu-bottom {
-    flex-shrink: 0;
     margin-top: auto;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding: 0 var(--gutter) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+}
+
+.mobile-menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
 }
 
 /*  Teléfono y correo. Los iconos los pinta <Icono>, por eso la regla del svg
     está aquí (regla 1 de CLAUDE.md). */
 .mobile-menu-contact {
-    padding: 0 var(--sp-5) var(--sp-4);
     display: flex;
     flex-direction: column;
-    gap: var(--sp-2);
+    gap: var(--sp-1);
 }
 
-.mobile-menu-contact a {
-    display: flex;
+.mobile-menu-contact a,
+.mobile-menu-accesos a {
+    display: inline-flex;
     align-items: center;
-    min-height: var(--tap-min);
-    gap: var(--sp-2);
-    font-size: var(--fs-sm);
+    gap: var(--sp-3);
+    min-height: 40px;
+    font-size: var(--fs-base);
     color: var(--c-on-dark-2);
     text-decoration: none;
 }
 
 .mobile-menu-contact svg {
-    color: var(--c-on-dark-icono);
+    color: var(--c-accent);
     flex-shrink: 0;
 }
 
-.mobile-menu-actions {
-    padding: 0 var(--sp-5) var(--sp-3);
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-}
-
-.mobile-btn-primary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-2);
-    width: 100%;
-    padding: var(--sp-3) var(--sp-4);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    background: var(--c-secondary);
-    color: var(--c-text-white);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
-    transition: background var(--t);
-}
-
-.mobile-btn-primary:hover {
-    background: var(--c-secondary-hover);
-}
-
-.mobile-btn-outline {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-2);
-    width: 100%;
-    padding: var(--sp-3) var(--sp-4);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    background: var(--c-surface-dark-1);
-    border: 1px solid var(--c-border-dark);
-    color: var(--c-text-white);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-ui);
-    text-transform: uppercase;
-    transition: background var(--t), border-color var(--t);
-}
-
-.mobile-btn-outline:hover {
-    background: var(--c-border-dark);
-    border-color: var(--c-border-dark-strong);
-}
-
-/*  Intranet y Proveedores: en móvil no hay top-bar que los lleve. Enlaces
-    discretos, debajo de las acciones del cliente y no a su altura. */
+/*  Intranet y Proveedores: enlaces discretos, debajo de las acciones del
+    cliente y no a su altura. */
 .mobile-menu-accesos {
     display: flex;
-    justify-content: center;
     flex-wrap: wrap;
-    gap: var(--sp-1) var(--sp-5);
-    padding: 0 var(--sp-5) var(--sp-3);
+    gap: 0 var(--sp-6);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--c-border-dark);
 }
 
 .mobile-menu-accesos a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-min);
-    font-size: var(--fs-sm);
     color: var(--c-on-dark-3);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.mobile-menu-accesos a:hover {
-    color: var(--c-text-white);
-}
-
-/* Footer */
-.mobile-menu-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-3);
-    padding: var(--sp-4) var(--sp-5) var(--sp-5);
-    border-top: 1px solid var(--c-surface-dark-2);
 }
 
 .mobile-menu-socials {
     display: flex;
-    justify-content: center;
-    gap: var(--sp-3);
+    gap: var(--sp-2);
 }
 
-/*  44px: el minimo tactil recomendado. Estaban en 30, por debajo del umbral
-    y ademas perdidas contra el ancho de la pantalla. */
 .mobile-menu-socials a {
     width: 44px;
     height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--c-surface-dark-2);
+    border: 1px solid var(--c-border-dark-strong);
     border-radius: var(--radius-sm);
-    color: var(--c-on-dark-3);
+    color: var(--c-on-dark-2);
     text-decoration: none;
-    transition: background var(--t), color var(--t);
-}
-
-.mobile-menu-socials a:hover {
-    background: var(--c-border-dark-strong);
-    color: var(--c-text-white);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -3170,13 +3319,15 @@ body.menu-open {
     margin: 0 0 var(--sp-6);
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--sp-2) var(--sp-6);
+    gap: 0 var(--sp-7);
 }
 
 .prosa--ficha li {
     display: flex;
     align-items: flex-start;
-    gap: var(--sp-2);
+    gap: var(--sp-3);
+    padding: var(--sp-3) 0;
+    border-bottom: 1px solid var(--c-border);
     line-height: 1.5;
 }
 
@@ -3184,14 +3335,14 @@ body.menu-open {
     margin-top: 0;
 }
 
+/*  Un guion naranja y no un punto: el mismo filete del rótulo de sección. */
 .prosa--ficha li::before {
     content: '';
-    width: 6px;
-    height: 6px;
-    background: var(--c-secondary);
-    border-radius: 50%;
+    width: var(--sp-3);
+    height: 1px;
+    background: var(--c-accent);
     flex-shrink: 0;
-    margin-top: var(--sp-2);
+    margin-top: 0.75em;
 }
 
 @media (max-width: 767.98px) {
@@ -3274,7 +3425,7 @@ body.menu-open {
 
       <Galeria fotos={…} titulo="…" />                                        */
 .galeria {
-    margin: var(--sp-7) 0;
+    margin: var(--sp-l2) 0 0;
 }
 
 .galeria-principal {
@@ -3282,7 +3433,7 @@ body.menu-open {
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--radius);
-    margin-bottom: var(--sp-1);
+    margin-bottom: var(--sp-4);
 }
 
 .galeria-principal img {
@@ -3299,7 +3450,7 @@ body.menu-open {
 .galeria-thumbs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--sp-1);
+    gap: var(--sp-4);
 }
 
 .galeria-thumb {
@@ -3312,12 +3463,10 @@ body.menu-open {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: brightness(0.85);
-    transition: filter var(--t), transform var(--t-slow);
+    transition: transform var(--t-slow);
 }
 
 .galeria-thumb:hover img {
-    filter: brightness(1);
     transform: scale(1.05);
 }
 
@@ -3501,9 +3650,10 @@ html:has(.dialogo[open]) {
 }
 
 .container {
-    max-width: 1200px;
+    width: 100%;
+    max-width: var(--container);
     margin: 0 auto;
-    padding: 0 var(--sp-l1);
+    padding: 0 var(--gutter);
 }
 
 .main {
@@ -3558,93 +3708,26 @@ html.layout-minimal .main {
 }
 
 /* ── Iconos dentro de un contenedor concreto ──
-   Mismo motivo que el bloque de arriba, y el mismo que la regla 1 de
-   CLAUDE.md: el simbolo lo pinta <Icono>, que es un componente, asi que un
-   selector `... svg` escrito en el <style> de la pagina se compila con el
-   data-astro-cid de esa pagina y el svg del componente no lo lleva.
-
-   Las dos estaban en su pagina y funcionaban mientras el <svg> se escribia a
-   mano ahi. Al pasar los iconos al componente dejaron de enganchar, y el HTML
-   publicado no cambio ni un byte: por eso se encontraron midiendo los
-   selectores, no leyendo el diff. */
-.scroll-hint svg {
-    display: block;
-}
-
+   El simbolo lo pinta <Icono>, que es un componente: un selector `... svg`
+   escrito en el <style> de la pagina se compila con el data-astro-cid de esa
+   pagina y el svg del componente no lo lleva (regla 1 de CLAUDE.md). */
 .mn-contacto-links svg {
     flex-shrink: 0;
     color: var(--c-text-muted);
 }
 
-/* Animaciones */
-/*  Cursor del typewriter del home. Convive con initTypewriter en main.ts.
-    El corte duro (51%) se reemplazo por el desvanecido: a 500ms el salto
-    binario se lee como un parpadeo nervioso al lado de un titular de 60px. */
-@keyframes blink {
-
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0;
-    }
-}
-
-@keyframes clientsScroll {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
-}
-
 /* ══════════════════════════════════════════════════════════════
-   16. VENDORS: AOS
-══════════════════════════════════════════════════════════════ */
-
-/* AOS — sincronizar duración */
-[data-aos] {
-    transition-duration: 240ms !important;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   17. RESPONSIVE
+   16. RESPONSIVE
 ══════════════════════════════════════════════════════════════ */
 @media (max-width: 767.98px) {
     :root {
         --section-py: var(--section-py-sm);
+        --header-h: 68px;
+        --header-h-compacta: 60px;
     }
 
-    /* Topbar */
-    .top-bar {
-        display: none;
-    }
-
-    /* Header */
-    .header.with-topbar {
-        top: 0;
-    }
-
-    .nav {
-        display: none;
-    }
-
-    .menu-toggle {
-        display: flex;
-    }
-
-    /* Container */
-    .container {
-        padding: 0 var(--sp-5);
-    }
-
-    /* Section Header */
     .sh {
-        margin-bottom: var(--sp-7);
+        margin-bottom: var(--sp-l1);
     }
 
     .sh--narrow,
@@ -3652,79 +3735,24 @@ html.layout-minimal .main {
         max-width: 100%;
     }
 
-    /* Page Hero */
-    .page-hero {
-        height: 60vh;
-        min-height: 360px;
-    }
-
-    .page-hero--sm {
-        height: 46vh;
-        min-height: 280px;
-    }
-
     .page-hero-content {
-        padding: 0 var(--sp-5) var(--sp-l1);
+        padding-bottom: var(--sp-l1);
     }
 
-    /* Formularios */
     .form-row {
         grid-template-columns: 1fr;
     }
-
-    /* Footer */
-    .footer-content {
-        grid-template-columns: 1fr !important;
-        gap: var(--sp-7);
-        text-align: center !important;
-    }
-
-    .footer-brand {
-        align-items: center !important;
-    }
-
-    .footer-social {
-        justify-content: center !important;
-    }
-
-    .footer-section ul li {
-        justify-content: center;
-    }
-
-    .footer-ethics {
-        align-self: center;
-    }
-
-    .footer-bottom .container {
-        justify-content: center;
-        text-align: center;
-    }
-
-    .footer-bottom-links {
-        justify-content: center;
-    }
-
-    /* AOS desactivado en mobile para rendimiento */
-    [data-aos] {
-        transition-duration: 0ms !important;
-        transform: none !important;
-        opacity: 1 !important;
-    }
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) {
-    .footer-content {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: var(--sp-7);
-    }
-}
-
-@media (min-width: 1024px) {
-    .nav {
-        display: block;
-    }
-
-    .menu-toggle {
-        display: none;
+/* ══════════════════════════════════════════════════════════════
+   17. MOVIMIENTO REDUCIDO
+   Las entradas de cabecera son CSS puro; con esta preferencia el contenido
+   llega quieto y completo. Las de scroll se apagan en scroll-animations.css.
+══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+    .page-hero-bg,
+    .page-hero-title,
+    .page-hero-subtitle {
+        animation: none;
     }
 }

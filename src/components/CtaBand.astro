@@ -63,9 +63,13 @@ const {
   image,
 } = Astro.props;
 
-const sectionClass  = tone === 'light' ? 'sec sec--muted' : 'sec sec--dark';
+// Sobre la retícula de plano en oscuro; en claro, la sección lisa.
+const sectionClass  = tone === 'light' ? 'sec sec--muted cta-band--claro' : 'sec sec--deep sec--plano';
+const primaryClass  = tone === 'light' ? 'btn btn-primary btn-lg' : 'btn btn-accent btn-lg';
 const secondaryClass = tone === 'light' ? 'btn btn-outline btn-lg' : 'btn btn-outline-light btn-lg';
 const fondo = tone === 'dark' ? image : undefined;
+// Un PDF se descarga, no se navega: sin prefetch (4,8 MB al rozar el botón) y con su icono.
+const esArchivo = (href?: string) => Boolean(href?.startsWith('/assets/'));
 ---
 
 <section class:list={[sectionClass, 'cta-band']}>
@@ -76,22 +80,30 @@ const fondo = tone === 'dark' ? image : undefined;
     </>
   )}
   <div class="container">
-    <div class="sh sh--center sh--medium">
-      <p class="sh-label">{label}</p>
-      <h2 class="sh-title" set:html={title} />
-      {description && <p class="sh-desc">{description}</p>}
-    </div>
-    <div class="cta-band-actions">
-      <a href={primaryHref} class="btn btn-primary btn-lg">
-        {primaryLabel}
-        <Icono nombre="enviar" tam={14} />
-      </a>
-      {secondaryHref && secondaryLabel && (
-        <a href={secondaryHref} class={secondaryClass}>
-          {secondaryLabel}
-          <Icono nombre="flecha-derecha" tam={14} />
+    <div class="cta-band-grid">
+      <div class="sh" data-aos="fade-up">
+        <p class="sh-label">{label}</p>
+        <h2 class="sh-title" set:html={title} />
+        {description && <p class="sh-desc">{description}</p>}
+      </div>
+      <div class="cta-band-actions" data-aos="fade-up" data-aos-delay="120">
+        <a href={primaryHref} class={primaryClass}>
+          {primaryLabel}
+          <Icono nombre="flecha-derecha" tam={16} />
         </a>
-      )}
+        {secondaryHref && secondaryLabel && (
+          <a
+            href={secondaryHref}
+            class={secondaryClass}
+            target={esArchivo(secondaryHref) ? '_blank' : undefined}
+            rel={esArchivo(secondaryHref) ? 'noopener' : undefined}
+            data-astro-prefetch={esArchivo(secondaryHref) ? 'false' : undefined}
+          >
+            {secondaryLabel}
+            <Icono nombre={esArchivo(secondaryHref) ? 'descarga' : 'flecha-derecha'} tam={16} />
+          </a>
+        )}
+      </div>
     </div>
   </div>
 </section>
