@@ -28,91 +28,87 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
 <BaseLayout title="Contacto: cotiza tu proyecto de construcción | INACONS" description="Escríbenos para cotizar obras civiles, infraestructura o electromecánica. Oficinas en Pucusana (Lima) y El Tambo (Huancayo), teléfono y WhatsApp.">
 
   <style slot="head">
+    /*  Canales a la izquierda, como una ficha que acompaña al formulario
+        mientras se rellena; el formulario ocupa las siete columnas de la
+        derecha: es lo que la página quiere que pase. */
     .contact-grid {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: var(--sp-l3);
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
       align-items: start;
     }
-    .contact-grid > * { min-width: 0; }
-    .contact-info-items { margin-top: var(--sp-7); }
-    .contact-info-item {
-      display: flex;
-      gap: var(--sp-4);
-      align-items: flex-start;
+    .contact-info { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--sp-6)); }
+    .contact-form { grid-column: 7 / -1; }
+    .canales { border-top: 1px solid var(--c-border-strong); }
+    .canal {
+      display: grid;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      gap: var(--sp-1) var(--sp-5);
+      align-items: baseline;
       padding: var(--sp-5) 0;
-      border-bottom: 1px solid var(--c-border-light);
+      border-bottom: 1px solid var(--c-border);
     }
-    .contact-info-item:first-child { border-top: 1px solid var(--c-border-light); }
-    .c-icon {
-      width: 44px; height: 44px;
-      background: var(--c-bg-muted);
-      border-radius: var(--radius);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--c-secondary);
-      flex-shrink: 0;
-    }
-    .c-info-label {
-      font-size: var(--fs-xs); font-weight: var(--fw-semibold);
-      letter-spacing: var(--ls-label); text-transform: uppercase;
-      color: var(--c-text-muted); margin-bottom: var(--sp-1);
+    .canal dt {
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+      color: var(--c-text-muted);
     }
     /* Los correos son una sola palabra larga: sin esto, en 360px ensanchan la
        columna del grid y la página entera gana scroll horizontal. */
-    .c-info-value { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--c-text-heading); line-height: 1.5; overflow-wrap: anywhere; }
-    .c-info-value a { color: var(--c-text-heading); text-decoration: none; transition: color var(--t); }
-    .c-info-value a:hover { color: var(--c-secondary); }
-
+    .canal dd { margin: 0; overflow-wrap: anywhere; }
+    .canal a {
+      font-family: var(--font-display);
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-semibold);
+      color: var(--c-text-heading);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .canal a:hover { color: var(--c-secondary); text-decoration: underline; text-underline-offset: 4px; }
     .contact-social { display: flex; gap: var(--sp-2); margin-top: var(--sp-6); }
     .contact-social a {
-      width: 40px; height: 40px;
-      border: 1.5px solid var(--c-border);
-      border-radius: var(--radius);
+      width: 44px; height: 44px;
+      border: 1px solid var(--c-border-strong);
+      border-radius: var(--radius-sm);
       display: flex; align-items: center; justify-content: center;
-      color: var(--c-text-muted); text-decoration: none;
+      color: var(--c-primary); text-decoration: none;
       transition: border-color var(--t), color var(--t), background var(--t);
     }
-    .contact-social a:hover {
-      border-color: var(--c-secondary);
-      color: var(--c-secondary);
-      background: color-mix(in srgb, var(--c-secondary) 5%, transparent);
-    }
+    .contact-social a:hover { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-text-white); }
     .form-sh { margin-bottom: var(--sp-7); }
-    .form-sh .sh-title { font-size: var(--fs-xl); }
+    .form-sh .sh-title { font-size: var(--fs-2xl); }
     .form-estado:not(:empty) { margin-bottom: var(--sp-6); }
-
-    .location-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.8fr;
-      gap: var(--sp-l2); align-items: start;
-    }
-    .location-items { margin-top: var(--sp-2); }
-    .location-item {
-      display: flex; gap: var(--sp-4); align-items: flex-start;
-      padding: var(--sp-5) 0; border-bottom: 1px solid var(--c-border-light);
-    }
-    .location-item:first-child { border-top: 1px solid var(--c-border-light); }
-    .loc-icon {
-      width: 40px; height: 40px;
-      background: var(--c-bg-white);
-      border: 1px solid var(--c-border-light);
-      border-radius: var(--radius);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--c-secondary); flex-shrink: 0;
-    }
-    .loc-name { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--c-text-heading); margin-bottom: var(--sp-1); }
-    .loc-addr { font-size: var(--fs-sm); color: var(--c-text-muted); line-height: 1.6; }
-    .map-wrap { overflow: hidden; border-radius: var(--radius); border: 1px solid var(--c-border-light); height: 380px; }
-    .map-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
-
     /*  Aviso del Canal Ético debajo del formulario: quien busca dónde
         denunciar suele llegar a Contacto. Se le muestra el camino, pero
         fuera del formulario, porque una denuncia no va a ventas. */
     .contacto-canal { margin-top: var(--sp-5); }
-    @media (max-width: 767.98px) {
-      .contact-grid { grid-template-columns: 1fr; gap: var(--sp-l1); }
-      .location-grid { grid-template-columns: 1fr; gap: var(--sp-7); }
-      .map-wrap { height: 280px; }
+
+    /* Oficinas: las sedes en columnas con filete, y el mapa a todo el ancho. */
+    .sedes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--sp-7) var(--grid-gap); margin-bottom: var(--sp-l2); }
+    .sede { padding-top: var(--sp-5); border-top: 1px solid var(--c-border-dark-strong); }
+    .sede-num {
+      display: block;
+      margin-bottom: var(--sp-5);
+      font-family: var(--font-display);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-ui);
+      color: var(--c-accent);
+    }
+    .sede-nombre { margin-bottom: var(--sp-2); font-size: var(--fs-xl); color: var(--c-text-white); }
+    .sede-direccion { font-size: var(--fs-md); line-height: 1.6; color: var(--c-on-dark-2); }
+    /*  Alto y no proporción: con aspect-ratio y un alto mínimo, en teléfono el
+        mapa exigía 787px de ancho y la página desbordaba. */
+    .map-wrap { overflow: hidden; border-radius: var(--radius); border: 1px solid var(--c-border-dark-strong); height: clamp(300px, 34vw, 460px); }
+    .map-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    @media (max-width: 1023.98px) {
+      .contact-grid { display: block; }
+      .contact-info { position: static; margin-bottom: var(--sp-l2); }
+    }
+    @media (max-width: 479.98px) {
+      .canal { grid-template-columns: 1fr; }
     }
   </style>
 
@@ -127,43 +123,30 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
     <div class="container">
       <div class="contact-grid">
 
-        <div data-aos="fade-right" data-aos-duration="800">
-          <div class="sh sh--left sh--narrow">
+        <div class="contact-info" data-aos="fade-up">
+          <div class="sh">
             <p class="sh-label">Información de contacto</p>
             <h2 class="sh-title">Conecta con nosotros</h2>
             <p class="sh-desc">Estamos disponibles para atender tus consultas y proyectos.</p>
           </div>
-          <div class="contact-info-items">
-            <div class="contact-info-item">
-              <div class="c-icon"><Icono nombre="correo" tam={20} /></div>
-              <div>
-                <p class="c-info-label">Correo de ventas</p>
-                <p class="c-info-value"><a href={`mailto:${correoVentas}`}>{correoVentas}</a></p>
-              </div>
+          <dl class="canales">
+            <div class="canal">
+              <dt>Ventas</dt>
+              <dd><a href={`mailto:${correoVentas}`}>{correoVentas}</a></dd>
             </div>
-            <div class="contact-info-item">
-              <div class="c-icon"><Icono nombre="correo" tam={20} /></div>
-              <div>
-                <p class="c-info-label">Correo de gerencia</p>
-                <p class="c-info-value"><a href={`mailto:${correoGerencia}`}>{correoGerencia}</a></p>
-              </div>
+            <div class="canal">
+              <dt>Gerencia</dt>
+              <dd><a href={`mailto:${correoGerencia}`}>{correoGerencia}</a></dd>
             </div>
-            <div class="contact-info-item">
-              <div class="c-icon"><Icono nombre="telefono" tam={20} /></div>
-              <div>
-                <p class="c-info-label">Teléfono</p>
-                <p class="c-info-value"><a href={telefono.href}>{telefono.texto}</a></p>
-              </div>
+            <div class="canal">
+              <dt>Teléfono</dt>
+              <dd><a href={telefono.href}>{telefono.texto}</a></dd>
             </div>
-            <div class="contact-info-item">
-              <div class="c-icon"><Icono nombre="whatsapp" tam={20} /></div>
-              <div>
-                <p class="c-info-label">WhatsApp</p>
-                <p class="c-info-value"><a href={whatsappHref} target="_blank" rel="noopener">{whatsapp.texto}<PestanaNueva /></a></p>
-              </div>
+            <div class="canal">
+              <dt>WhatsApp</dt>
+              <dd><a href={whatsappHref} target="_blank" rel="noopener">{whatsapp.texto}<PestanaNueva /></a></dd>
             </div>
-          </div>
-
+          </dl>
           <div class="contact-social">
             <a href={whatsappHref} target="_blank" rel="noopener" aria-label={`WhatsApp ${PESTANA_NUEVA}`}><Icono nombre="whatsapp" tam={20} /></a>
             <a href={redes.facebook} target="_blank" rel="noopener" aria-label={`Facebook ${PESTANA_NUEVA}`}><Icono nombre="facebook" tam={20} /></a>
@@ -171,7 +154,7 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
           </div>
         </div>
 
-        <div data-aos="fade-left" data-aos-duration="800">
+        <div class="contact-form" data-aos="fade-up" data-aos-delay="100">
           <div class="panel panel--accent panel--raised">
             <div class="sh sh--left form-sh">
               <p class="sh-label">Formulario de contacto</p>
@@ -248,9 +231,9 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
                 </div>
               )}
               <p class="form-hint">Usaremos tus datos solo para responder esta consulta{PRIVACIDAD_PUBLICADA && <> (<a href="/privacidad/">política de privacidad</a>)</>}. Los campos con * son obligatorios.</p>
-              <button type="submit" class="btn btn-primary btn-block" id="formSubmit" disabled>
-                <Icono nombre="enviar" tam={14} />
+              <button type="submit" class="btn btn-accent btn-lg btn-block" id="formSubmit" disabled>
                 Enviar mensaje
+                <Icono nombre="enviar" tam={16} />
               </button>
             </form>
           </div>
@@ -265,27 +248,22 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
   </section>
   {conTurnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
-  <section class="sec sec--muted">
+  <section class="sec sec--deep sec--plano">
     <div class="container">
-      <div class="sh sh--left sh--narrow" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Ubicación</p>
         <h2 class="sh-title">Encuéntranos en nuestras oficinas</h2>
       </div>
-      <div class="location-grid">
-        <div data-aos="fade-right">
-          <div class="location-items">
-            {sedes.map((sede) => (
-              <div class="location-item">
-                <div class="loc-icon"><Icono nombre="ubicacion" tam={20} /></div>
-                <div>
-                  <p class="loc-name">{sede.nombre}</p>
-                  <p class="loc-addr">{sede.direccion}<br />{zonaDeSede(sede)}</p>
-                </div>
-              </div>
-            ))}
+      <div class="sedes">
+        {sedes.map((sede, i) => (
+          <div class="sede" data-aos="fade-up" data-aos-delay={i * 90}>
+            <span class="sede-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="sede-nombre">{sede.nombre}</h3>
+            <p class="sede-direccion">{sede.direccion}<br />{zonaDeSede(sede)}</p>
           </div>
-        </div>
-        <div class="map-wrap" data-aos="fade-left">
+        ))}
+      </div>
+      <div class="map-wrap" data-aos="fade-up">
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3900.5!2d-76.7344!3d-12.4762!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTLCsDI4JzM0LjMiUyA3NsKwNDQnMDMuOCJX!5e0!3m2!1ses!2spe!4v1700000000000!5m2!1ses!2spe"
             allowfullscreen
@@ -293,7 +271,6 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
             referrerpolicy="strict-origin-when-cross-origin"
             title="Ubicación INACONS — Pucusana, Lima">
           </iframe>
-        </div>
       </div>
     </div>
   </section>

@@ -5,70 +5,132 @@ import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
 import Icono from '../components/Icono.astro';
 import PestanaNueva from '../components/PestanaNueva.astro';
-import type { NombreIcono } from '../lib/iconos';
 import { formatoYPeso } from '../lib/archivos';
 import imagenHero from '../assets/imagenes/home_about.webp';
 
 const certificaciones = (await getCollection('certificaciones'))
   .sort((a, b) => (a.data.orden ?? 99) - (b.data.orden ?? 99));
 
-// El icono es markup, no contenido: no viaja en el .md, que describe la norma y
-// no como se dibuja. La norma elige el simbolo, y hay uno detras por defecto
-// para que una norma nueva salga pintada aunque nadie le haya elegido icono.
-const ICONO_POR_NORMA: Record<string, NombreIcono> = {
-  'ISO 9001':  'premio',
-  'ISO 14001': 'hoja',
-  'ISO 45001': 'escudo-check',
-  'ISO 37001': 'balanza',
-};
-const ICONO_POR_DEFECTO: NombreIcono = 'premio';
+// Un registro de documentos: cada fila es un PDF con su código, qué es, quién
+// lo emite y su peso. Las normas salen de la colección (regla 3); el INCE-489
+// y las políticas no están en ninguna colección y se listan aquí.
+interface Documento { codigo: string; nombre: string; detalle?: string; emisor: string; archivo: string }
+
+const CERTIFICADOS: Documento[] = [
+  ...certificaciones.map((c) => ({
+    codigo: c.data.norma,
+    nombre: c.data.encabezado ?? c.data.titulo,
+    detalle: c.data.descripcion,
+    emisor: c.data.organismo,
+    archivo: c.data.certificado,
+  })),
+  {
+    codigo: 'INCE-489',
+    nombre: 'Certificado de capacidad técnica',
+    detalle: 'Acredita nuestra capacidad técnica y experiencia comprobada en la ejecución de proyectos.',
+    emisor: 'Capacidad técnica',
+    archivo: '/assets/documentos/certificado_ince_489.pdf',
+  },
+];
+
+const POLITICAS: Documento[] = [
+  { codigo: 'Política', nombre: 'Sistema Integrado de Gestión', detalle: 'Política del Sistema Integrado de Gestión de Calidad, Medio Ambiente y Seguridad.', emisor: 'INACONS', archivo: '/assets/documentos/politica_sig.pdf' },
+  { codigo: 'Política', nombre: 'Antisoborno', detalle: 'Compromiso con la integridad y prevención de prácticas corruptas en todas las operaciones.', emisor: 'INACONS', archivo: '/assets/documentos/politica_antisoborno.pdf' },
+  { codigo: 'Política', nombre: 'Negativa al trabajo inseguro', detalle: 'Derecho de los trabajadores a rechazar actividades que pongan en riesgo su seguridad.', emisor: 'INACONS', archivo: '/assets/documentos/politica_negativa_trabajo_inseguro.pdf' },
+  { codigo: 'Política', nombre: 'Alcohol y drogas', detalle: 'Normativa sobre prevención y control del consumo de sustancias en el entorno de trabajo.', emisor: 'INACONS', archivo: '/assets/documentos/politica_alcohol_drogas.pdf' },
+  { codigo: 'Documento', nombre: 'Alcance del SIG', detalle: 'Documentación complementaria sobre el alcance de nuestro Sistema Integrado de Gestión.', emisor: 'INACONS', archivo: '/assets/documentos/otros_alcance_sig.pdf' },
+];
+
+const PANELES = [
+  { id: 'certificaciones', rotulo: 'Certificaciones', documentos: CERTIFICADOS, columna: 'Certifica' },
+  { id: 'politicas', rotulo: 'Políticas corporativas', documentos: POLITICAS, columna: 'Emite' },
+];
 ---
 
 <BaseLayout title="Cumplimiento: certificaciones ISO y políticas | INACONS" description="Certificados ISO 9001, 14001, 45001 y 37001, políticas y documentos corporativos de INACONS para procesos de homologación y licitación.">
-
   <style slot="head">
-    /* Intro de sección */
+    /* Intro: el título a la izquierda y el porqué a la derecha. */
     .docs-intro {
-      max-width: 640px;
-      margin-bottom: var(--sp-l2);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: end;
+      margin-bottom: var(--sp-l3);
     }
-    .docs-intro p {
-      font-size: var(--fs-md);
+    .docs-intro .sh { grid-column: 1 / span 6; margin-bottom: 0; }
+    .docs-intro-texto {
+      grid-column: 8 / -1;
+      font-size: var(--fs-lg);
+      line-height: 1.65;
+      color: var(--c-text-body);
+    }
+
+    /*  Registro: una fila por documento, con columnas alineadas entre filas.
+        Toda la fila es el enlace de descarga. */
+    .registro { border-top: 1px solid var(--c-border-strong); }
+    .registro-cabecera,
+    .doc {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr) 12rem 11rem;
+      column-gap: var(--sp-6);
+      align-items: center;
+    }
+    .registro-cabecera {
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--c-border);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
       color: var(--c-text-muted);
-      line-height: 1.85;
     }
+    .doc {
+      padding: var(--sp-6) var(--sp-4);
+      border-bottom: 1px solid var(--c-border);
+      text-decoration: none;
+      color: inherit;
+      transition: background var(--t);
+    }
+    .doc:hover { background: var(--c-bg-muted); }
+    .doc-codigo {
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-tight);
+      color: var(--c-text-heading);
+    }
+    .doc-codigo--rotulo {
+      font-family: var(--font-ui);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+      color: var(--c-accent-ink);
+    }
+    .doc-nombre { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); line-height: 1.3; }
+    .doc-detalle { margin: 0; font-size: var(--fs-base); line-height: 1.55; color: var(--c-text-muted); }
+    .doc-emisor { font-size: var(--fs-base); color: var(--c-text-body); }
+    .doc-descarga {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sp-2);
+      font-size: var(--fs-base);
+      font-weight: var(--fw-semibold);
+      color: var(--c-primary);
+      white-space: nowrap;
+      transition: color var(--t);
+    }
+    .doc:hover .doc-descarga { color: var(--c-secondary); }
 
-    /* Cards */
-    .cert-grid .feature-item:nth-child(4) { grid-column: 1; }
-    .cert-grid .feature-item:nth-child(5) { grid-column: 2; }
-
-    /* Banda de normas */
-    .norms-band {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 0;
-      margin-top: var(--sp-l2);
-      border: 1px solid var(--c-border-light); border-radius: var(--radius); overflow: hidden;
-    }
-    .norm-item {
-      flex: 1; min-width: 160px;
-      display: flex; flex-direction: column; align-items: center;
-      padding: var(--sp-6) var(--sp-5);
-      border-right: 1px solid var(--c-border-light);
-      text-align: center; transition: background var(--t);
-    }
-    .norm-item:last-child { border-right: none; }
-    .norm-item:hover { background: color-mix(in srgb, var(--c-secondary) 4%, transparent); }
-
-    /* Responsive */
-    @media (max-width: 767.98px) {
-      .cert-grid .feature-item:nth-child(4),
-      .cert-grid .feature-item:nth-child(5) { grid-column: 1; }
-      .norms-band { flex-direction: column; }
-      .norm-item { border-right: none; border-bottom: 1px solid var(--c-border-light); }
-      .norm-item:last-child { border-bottom: none; }
-    }
-    @media (min-width: 768px) and (max-width: 1023.98px) {
-      .cert-grid .feature-item:nth-child(4),
-      .cert-grid .feature-item:nth-child(5) { grid-column: auto; }
+    @media (max-width: 1023.98px) {
+      .docs-intro { display: block; }
+      .docs-intro-texto { margin-top: var(--sp-5); }
+      .registro-cabecera { display: none; }
+      .doc { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-2); padding-inline: 0; }
+      .doc-codigo,
+      .doc-texto { grid-column: 1 / -1; }
+      .doc-descarga { justify-content: flex-start; }
     }
   </style>
 
@@ -85,130 +147,49 @@ const ICONO_POR_DEFECTO: NombreIcono = 'premio';
   <section class="sec sec--white">
     <div class="container">
 
-      <!-- Intro -->
       <div class="docs-intro" data-aos="fade-up">
         <div class="sh">
           <p class="sh-label">Gestión y calidad</p>
           <h2 class="sh-title">Nuestro sistema integrado de gestión</h2>
         </div>
-        <p>Nuestros clientes operan en sectores donde el cumplimiento no es negociable: minería, inmobiliaria, energía, saneamiento. Por eso, desde 2020 sostenemos certificación continua en las cuatro normas ISO, auditadas de forma independiente e integradas en nuestro Sistema Integrado de Gestión.</p>
+        <p class="docs-intro-texto">Nuestros clientes operan en sectores donde el cumplimiento no es negociable: minería, inmobiliaria, energía, saneamiento. Por eso, desde 2020 sostenemos certificación continua en las cuatro normas ISO, auditadas de forma independiente e integradas en nuestro Sistema Integrado de Gestión.</p>
       </div>
 
-      <!-- Pestañas -->
       <div class="tabs" role="tablist" aria-label="Tipo de documento" data-aos="fade-up">
-        <button type="button" class="tab" role="tab" id="tabbtn-certificaciones" aria-selected="true" aria-controls="tab-certificaciones">
-          Certificaciones ISO
-        </button>
-        <button type="button" class="tab" role="tab" id="tabbtn-politicas" aria-selected="false" aria-controls="tab-politicas" tabindex="-1">
-          Políticas corporativas
-        </button>
+        {PANELES.map((p, i) => (
+          <button type="button" class="tab" role="tab" id={`tabbtn-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`tab-${p.id}`} tabindex={i === 0 ? undefined : -1}>
+            {p.rotulo} ({p.documentos.length})
+          </button>
+        ))}
       </div>
 
-      <!-- Panel: Certificaciones -->
-      <div id="tab-certificaciones" role="tabpanel" aria-labelledby="tabbtn-certificaciones">
-        <div class="cert-grid grid-3">
-          {/*
-            Las normas salen de src/content/certificaciones/ (regla 3).
-
-            El retardo de la animacion se calcula por posicion. La tarjeta de
-            INCE-489, que va debajo, sigue escrita a mano y cierra la serie con
-            400: no es una norma ISO ni esta en la coleccion.
-          */}
-          {certificaciones.map((c, i) => (
-            <a href={c.data.certificado} target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion" data-aos="fade-up" data-aos-delay={String((i + 1) * 80)}>
-              <span class="feature-num feature-num--marca" aria-hidden="true">{c.data.norma.replace('ISO ', '')}</span>
-              <div class="feature-icon"><Icono nombre={ICONO_POR_NORMA[c.data.norma] ?? ICONO_POR_DEFECTO} tam={24} /></div>
-              <p class="panel-label">{c.data.norma}</p>
-              <h3 class="feature-title">{c.data.encabezado ?? c.data.titulo}</h3>
-              <p class="feature-desc">{c.data.descripcion}</p>
-              <span class="btn btn-outline btn-sm">
-                <Icono nombre="descarga" tam={14} /> Descargar ({formatoYPeso(c.data.certificado)})
-              </span>
-              <PestanaNueva />
-            </a>
-          ))}
-          <a href="/assets/documentos/certificado_ince_489.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion" data-aos="fade-up" data-aos-delay="400">
-            <span class="feature-num feature-num--marca" aria-hidden="true">INCE</span>
-            <div class="feature-icon"><Icono nombre="insignia-check" tam={24} /></div>
-            <p class="panel-label">INCE-489</p>
-            <h3 class="feature-title">Certificado de capacidad técnica</h3>
-            <p class="feature-desc">Acredita nuestra capacidad técnica y experiencia comprobada en la ejecución de proyectos.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Descargar ({formatoYPeso('/assets/documentos/certificado_ince_489.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
-        </div>
-        <div class="norms-band" data-aos="fade-up">
-          {certificaciones.map((c) => (
-            <div class="card--stat card--stat-sm norm-item"><span class="stat-num">{c.data.norma}</span><span class="stat-label">{c.data.etiqueta ?? c.data.titulo}</span></div>
-          ))}
-          <div class="card--stat card--stat-sm norm-item"><span class="stat-num">INCE-489</span><span class="stat-label">Cap. Técnica</span></div>
-        </div>
-      </div>
-
-      <!-- Panel: Políticas -->
-      <div id="tab-politicas" role="tabpanel" hidden aria-labelledby="tabbtn-politicas">
-        <div class="cert-grid grid-3">
-          <a href="/assets/documentos/politica_alcohol_drogas.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion">
-            <span class="feature-num feature-num--marca" aria-hidden="true">PDF</span>
-            <div class="feature-icon"><Icono nombre="escudo-alerta" tam={24} /></div>
-            <p class="panel-label">Política</p>
-            <h3 class="feature-title">Alcohol y drogas</h3>
-            <p class="feature-desc">Normativa sobre prevención y control del consumo de sustancias en el entorno de trabajo.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Ver documento ({formatoYPeso('/assets/documentos/politica_alcohol_drogas.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
-          <a href="/assets/documentos/politica_negativa_trabajo_inseguro.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion">
-            <span class="feature-num feature-num--marca" aria-hidden="true">PDF</span>
-            <div class="feature-icon"><Icono nombre="escudo-aspa" tam={24} /></div>
-            <p class="panel-label">Política</p>
-            <h3 class="feature-title">Negativa al trabajo inseguro</h3>
-            <p class="feature-desc">Derecho de los trabajadores a rechazar actividades que pongan en riesgo su seguridad.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Ver documento ({formatoYPeso('/assets/documentos/politica_negativa_trabajo_inseguro.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
-          <a href="/assets/documentos/politica_sig.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion">
-            <span class="feature-num feature-num--marca" aria-hidden="true">PDF</span>
-            <div class="feature-icon"><Icono nombre="ajustes" tam={24} /></div>
-            <p class="panel-label">Política</p>
-            <h3 class="feature-title">Sistema Integrado de Gestión</h3>
-            <p class="feature-desc">Política del Sistema Integrado de Gestión de Calidad, Medio Ambiente y Seguridad.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Ver documento ({formatoYPeso('/assets/documentos/politica_sig.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
-          <a href="/assets/documentos/politica_antisoborno.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion">
-            <span class="feature-num feature-num--marca" aria-hidden="true">PDF</span>
-            <div class="feature-icon"><Icono nombre="mano" tam={24} />
+      {PANELES.map((p, i) => (
+        <div id={`tab-${p.id}`} role="tabpanel" aria-labelledby={`tabbtn-${p.id}`} hidden={i !== 0}>
+          <div class="registro">
+            <div class="registro-cabecera" aria-hidden="true">
+              <span>Código</span>
+              <span>Documento</span>
+              <span>{p.columna}</span>
+              <span></span>
             </div>
-            <p class="panel-label">Política</p>
-            <h3 class="feature-title">Antisoborno</h3>
-            <p class="feature-desc">Compromiso con la integridad y prevención de prácticas corruptas en todas las operaciones.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Ver documento ({formatoYPeso('/assets/documentos/politica_antisoborno.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
-          <a href="/assets/documentos/otros_alcance_sig.pdf" target="_blank" data-astro-prefetch="false" class="feature-item feature-item--card feature-item--accion">
-            <span class="feature-num feature-num--marca" aria-hidden="true">PDF</span>
-            <div class="feature-icon"><Icono nombre="documento-texto" tam={24} /></div>
-            <p class="panel-label">Documento</p>
-            <h3 class="feature-title">Alcance del SIG</h3>
-            <p class="feature-desc">Documentación complementaria sobre el alcance de nuestro Sistema Integrado de Gestión.</p>
-            <span class="btn btn-outline btn-sm">
-              <Icono nombre="descarga" tam={14} /> Ver documento ({formatoYPeso('/assets/documentos/otros_alcance_sig.pdf')})
-            </span>
-            <PestanaNueva />
-          </a>
+            <ul>
+              {p.documentos.map((d) => (
+                <li>
+                  <a class="doc" href={d.archivo} target="_blank" rel="noopener" data-astro-prefetch="false">
+                    <span class:list={['doc-codigo', { 'doc-codigo--rotulo': !/\d/.test(d.codigo) }]}>{d.codigo}</span>
+                    <span class="doc-texto">
+                      <h3 class="doc-nombre">{d.nombre}</h3>
+                      {d.detalle && <p class="doc-detalle">{d.detalle}</p>}
+                    </span>
+                    <span class="doc-emisor">{d.emisor}</span>
+                    <span class="doc-descarga">{formatoYPeso(d.archivo)} <Icono nombre="descarga" tam={16} /><PestanaNueva /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-
+      ))}
     </div>
   </section>
 

@@ -3,6 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icono from '../components/Icono.astro';
 
 Astro.response.status = 404;
+
+const DESTINOS = [
+  { href: '/nosotros/', rotulo: 'Nosotros' },
+  { href: '/servicios/', rotulo: 'Servicios' },
+  { href: '/proyectos/', rotulo: 'Proyectos' },
+  { href: '/sostenibilidad/', rotulo: 'Sostenibilidad' },
+  { href: '/documentos/', rotulo: 'Cumplimiento' },
+  { href: '/canal-etico/', rotulo: 'Canal Ético' },
+];
 ---
 
 <BaseLayout
@@ -13,199 +22,136 @@ Astro.response.status = 404;
   minimalChrome
 >
   <style slot="head">
+    /*  Pantalla completa sobre la retícula de plano: el error a la izquierda,
+        a tamaño de titular, y a la derecha el índice del sitio para seguir. */
     .error-section {
       flex: 1 0 auto;
-      width: 100%;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      min-height: 100dvh;
+      padding: 0 0 var(--sp-l2);
+    }
+    .error-barra {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      background: var(--c-bg-muted);
-      position: relative;
-      overflow: hidden;
-      box-sizing: border-box;
-      padding: clamp(24px, 5vw, 48px) var(--sp-5);
+      height: var(--header-h);
+      border-bottom: 1px solid var(--c-border-dark);
     }
-
-    .error-section::before {
-      content: '404';
-      position: absolute;
-      font-size: var(--fs-decorativo);
-      font-weight: var(--fw-display);
-      color: var(--c-ink-ghost);
-      line-height: 1;
-      pointer-events: none;
-      user-select: none;
-      letter-spacing: var(--ls-tight);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+    .error-logo { display: block; }
+    .error-logo img { height: 40px; width: auto; display: block; }
+    .error-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: center;
+      padding-top: var(--sp-l2);
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .error-section::before {
-        opacity: 0.35;
-      }
-    }
-
-    .error-logo {
-      margin-bottom: clamp(24px, 4vw, 40px);
-      z-index: 1;
-    }
-
-    .error-logo img {
-      height: 32px;
-      width: auto;
+    .error-content { grid-column: 1 / span 7; }
+    .error-codigo {
       display: block;
-      opacity: 0.85;
-      transition: opacity var(--t);
+      margin-bottom: var(--sp-6);
+      font-family: var(--font-display);
+      font-size: var(--fs-cifra);
+      font-weight: var(--fw-bold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: var(--c-accent);
     }
-
-    .error-logo:hover img,
-    .error-logo:focus-visible img {
-      opacity: 1;
+    .error-title {
+      margin: 0 0 var(--sp-5);
+      font-size: var(--fs-display-lg);
+      line-height: 1.04;
+      color: var(--c-text-white);
+      text-wrap: balance;
     }
-
-    .error-logo:focus-visible {
-      outline: 2px solid var(--c-secondary);
-      outline-offset: 4px;
-      border-radius: var(--radius-sm);
+    .error-desc {
+      max-width: 48ch;
+      margin: 0 0 var(--sp-7);
+      font-size: var(--fs-lg);
+      line-height: 1.6;
+      color: var(--c-on-dark-2);
     }
-
-    .error-content {
-      text-align: center;
-      position: relative;
-      z-index: 1;
-      max-width: 560px;
-      width: 100%;
-    }
-
-    .error-label {
+    .error-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+    .error-links { grid-column: 9 / -1; }
+    .error-links-titulo {
+      margin: 0;
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid var(--c-border-dark-strong);
       font-size: var(--fs-xs);
       font-weight: var(--fw-semibold);
       letter-spacing: var(--ls-label);
       text-transform: uppercase;
-      color: var(--c-secondary);
-      margin-bottom: var(--sp-5);
-      display: block;
+      color: var(--c-on-dark-3);
     }
-
-    .error-title {
-      font-size: var(--fs-display);
-      font-weight: var(--fw-display);
-      color: var(--c-text-heading);
-      line-height: 1.15;
-      margin: 0 0 var(--sp-5);
-      letter-spacing: -0.03em;
-    }
-
-    .error-desc {
-      font-size: var(--fs-md);
-      color: var(--c-text-muted);
-      line-height: 1.75;
-      margin: 0 0 var(--sp-l1);
-    }
-
-    .error-actions {
-      display: flex;
-      gap: var(--sp-3);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .error-actions .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sp-2);
-    }
-
-    .error-links {
-      margin-top: var(--sp-l2);
-      padding-top: var(--sp-l1);
-      border-top: 1px solid var(--c-border-light);
-    }
-
-    .error-links > p {
-      font-size: var(--fs-sm);
-      font-weight: var(--fw-semibold);
-      letter-spacing: var(--ls-label);
-      text-transform: uppercase;
-      color: var(--c-text-muted);
-      margin: 0 0 var(--sp-5);
-    }
-
-    .error-links-grid {
-      display: flex;
-      gap: var(--sp-2);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
     .error-link-item {
-      display: inline-flex;
-      align-items: center;
-      padding: var(--sp-2) var(--sp-4);
-      font-size: var(--fs-sm);
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-4);
+      min-height: 56px;
+      padding: var(--sp-4) 0;
+      border-bottom: 1px solid var(--c-border-dark);
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
       font-weight: var(--fw-semibold);
-      color: var(--c-text-heading);
-      border: 1.5px solid var(--c-border-light);
-      border-radius: var(--radius-sm);
+      color: var(--c-on-dark-1);
       text-decoration: none;
-      transition: border-color var(--t), color var(--t), background var(--t);
+      transition: color var(--t), padding-left var(--t);
     }
-
-    .error-link-item:hover {
-      border-color: var(--c-secondary);
-      color: var(--c-secondary);
-      background: color-mix(in srgb, var(--c-secondary) 4%, transparent);
+    .error-link-item:hover { padding-left: var(--sp-3); color: var(--c-text-white); }
+    .error-link-num {
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-ui);
+      font-variant-numeric: tabular-nums;
+      color: var(--c-accent);
     }
-
-    .error-link-item:focus-visible {
-      outline: 2px solid var(--c-secondary);
-      outline-offset: 2px;
+    @media (max-width: 1023.98px) {
+      .error-grid { display: block; }
+      .error-links { margin-top: var(--sp-l3); }
+    }
+    @media (max-width: 479.98px) {
+      .error-actions { flex-direction: column; }
     }
   </style>
 
-  <section class="error-section" aria-labelledby="error-heading">
-    <a href="/" class="error-logo">
-      <img
-        src="/assets/imagenes/logos/logo_inacons.svg"
-        width="120"
-        height="32"
-        alt="INACONS"
-        decoding="async"
-      />
-    </a>
+  <section class="sec--deep sec--plano error-section" aria-labelledby="error-heading">
+    <div class="container error-barra">
+      <a href="/" class="error-logo">
+        <img src="/assets/imagenes/logos/logo_inacons_white.svg" width="160" height="40" alt="INACONS, inicio" decoding="async" />
+      </a>
+    </div>
 
-    <div class="error-content" data-aos="fade-up" data-aos-duration="600">
-      <span class="error-label">Error 404</span>
-      <h1 id="error-heading" class="error-title">Esta página<br />no existe</h1>
-      <p class="error-desc">
-        La URL que ingresaste no fue encontrada. Puede que haya sido movida,
-        eliminada o que hayas escrito mal la dirección.
-      </p>
-      <div class="error-actions">
-        <a href="/" class="btn btn-primary">
-          <Icono nombre="inicio" />
-          Ir al inicio
-        </a>
-        <a href="/contacto/" class="btn btn-outline">
-          <Icono nombre="correo" />
-          Contáctanos
-        </a>
+    <div class="container error-grid">
+      <div class="error-content">
+        <span class="error-codigo">404</span>
+        <h1 id="error-heading" class="error-title">Esta página no existe</h1>
+        <p class="error-desc">
+          La URL que ingresaste no fue encontrada. Puede que haya sido movida,
+          eliminada o que hayas escrito mal la dirección.
+        </p>
+        <div class="error-actions">
+          <a href="/" class="btn btn-accent btn-lg">
+            Ir al inicio
+            <Icono nombre="flecha-derecha" tam={16} />
+          </a>
+          <a href="/contacto/" class="btn btn-outline-light btn-lg">Contáctanos</a>
+        </div>
       </div>
 
-      <nav class="error-links" aria-label="Enlaces útiles">
-        <p>O visita una de estas páginas</p>
-        <div class="error-links-grid">
-          <a href="/nosotros/" class="error-link-item">Nosotros</a>
-          <a href="/servicios/" class="error-link-item">Servicios</a>
-          <a href="/proyectos/" class="error-link-item">Proyectos</a>
-          <a href="/documentos/" class="error-link-item">Cumplimiento</a>
-          <a href="/sostenibilidad/" class="error-link-item">Sostenibilidad</a>
-          <a href="/canal-etico/" class="error-link-item">Canal ético</a>
-        </div>
+      <nav class="error-links" aria-labelledby="error-links-titulo">
+        <p class="error-links-titulo" id="error-links-titulo">O visita una de estas páginas</p>
+        <ul>
+          {DESTINOS.map((d, i) => (
+            <li>
+              <a href={d.href} class="error-link-item">
+                <span class="error-link-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {d.rotulo}
+              </a>
+            </li>
+          ))}
+        </ul>
       </nav>
     </div>
   </section>

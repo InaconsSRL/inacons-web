@@ -14,6 +14,21 @@ const BORRADOR = !PRIVACIDAD_PUBLICADA;
 const ACTUALIZADA = '9 de octubre de 2026';
 
 const [sedePrincipal] = CONTACTO.sedes;
+
+// El índice lateral. Los títulos son los mismos de los <h2> del texto: si el
+// abogado cambia uno, se cambia en los dos sitios.
+const SECCIONES = [
+  'Responsable del tratamiento',
+  'Qué datos tratamos y para qué',
+  'Cookies',
+  'A quién se comunican los datos',
+  'Cuánto tiempo los conservamos',
+  'Tus derechos',
+  'Banco de datos',
+  'Seguridad',
+  'Menores de edad',
+  'Cambios en esta política'
+];
 ---
 
 <BaseLayout
@@ -38,7 +53,16 @@ const [sedePrincipal] = CONTACTO.sedes;
         </div>
       )}
 
-      <article class="prosa">
+      <div class="legal-grid">
+        <nav class="legal-indice" aria-label="Contenido de la política">
+          <p class="legal-indice-titulo">Contenido</p>
+          <ol>
+            {SECCIONES.map((titulo, i) => (
+              <li><a href={`#s${i + 1}`}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{titulo}</a></li>
+            ))}
+          </ol>
+        </nav>
+      <article class="prosa legal-texto">
         <p>Última actualización: {ACTUALIZADA}.</p>
 
         <p>
@@ -48,7 +72,7 @@ const [sedePrincipal] = CONTACTO.sedes;
           Personales, y su Reglamento.
         </p>
 
-        <h2>1. Responsable del tratamiento</h2>
+        <h2 id="s1" tabindex="-1">1. Responsable del tratamiento</h2>
         <ul>
           <li>Razón social: INACONS S.R.L.</li>
           <li>RUC: <mark>pendiente</mark></li>
@@ -56,7 +80,7 @@ const [sedePrincipal] = CONTACTO.sedes;
           <li>Correo para asuntos de datos personales: <mark>pendiente</mark></li>
         </ul>
 
-        <h2>2. Qué datos tratamos y para qué</h2>
+        <h2 id="s2" tabindex="-1">2. Qué datos tratamos y para qué</h2>
 
         <h3>Formulario de contacto</h3>
         <p>
@@ -88,14 +112,14 @@ const [sedePrincipal] = CONTACTO.sedes;
           ni identifica a la persona.
         </p>
 
-        <h2>3. Cookies</h2>
+        <h2 id="s3" tabindex="-1">3. Cookies</h2>
         <p>
           Este sitio no instala cookies propias. El mapa de ubicación de la página de
           contacto lo sirve Google Maps, que puede instalar sus propias cookies según su
           política.
         </p>
 
-        <h2>4. A quién se comunican los datos</h2>
+        <h2 id="s4" tabindex="-1">4. A quién se comunican los datos</h2>
         <p>
           No vendemos ni cedemos tus datos. Solo acceden a ellos los proveedores que
           necesitamos para operar el sitio, que actúan por encargo nuestro:
@@ -110,14 +134,14 @@ const [sedePrincipal] = CONTACTO.sedes;
           transfronterizo de datos y se realiza con las garantías que exige la ley.
         </p>
 
-        <h2>5. Cuánto tiempo los conservamos</h2>
+        <h2 id="s5" tabindex="-1">5. Cuánto tiempo los conservamos</h2>
         <p>
           Mientras sean necesarios para atender tu consulta o la relación comercial que
           resulte de ella, y después durante <mark>plazo pendiente</mark> para atender
           posibles responsabilidades. Luego se eliminan.
         </p>
 
-        <h2>6. Tus derechos</h2>
+        <h2 id="s6" tabindex="-1">6. Tus derechos</h2>
         <p>
           Puedes ejercer en cualquier momento tus derechos de información, acceso,
           rectificación, cancelación y oposición, y revocar tu consentimiento,
@@ -130,32 +154,33 @@ const [sedePrincipal] = CONTACTO.sedes;
           Justicia y Derechos Humanos.
         </p>
 
-        <h2>7. Banco de datos</h2>
+        <h2 id="s7" tabindex="-1">7. Banco de datos</h2>
         <p>
           Los datos se incorporan al banco de datos de clientes y contactos de INACONS
           S.R.L., inscrito en el Registro Nacional de Protección de Datos Personales con
           el código <mark>pendiente</mark>.
         </p>
 
-        <h2>8. Seguridad</h2>
+        <h2 id="s8" tabindex="-1">8. Seguridad</h2>
         <p>
           Aplicamos medidas técnicas y organizativas para proteger los datos contra
           pérdida, uso indebido o acceso no autorizado. El sitio se sirve siempre por
           conexión cifrada (HTTPS).
         </p>
 
-        <h2>9. Menores de edad</h2>
+        <h2 id="s9" tabindex="-1">9. Menores de edad</h2>
         <p>
           Este sitio está dirigido a empresas y profesionales. No recogemos a sabiendas
           datos de menores de 18 años.
         </p>
 
-        <h2>10. Cambios en esta política</h2>
+        <h2 id="s10" tabindex="-1">10. Cambios en esta política</h2>
         <p>
           Si la modificamos, publicaremos la nueva versión en esta misma página con su
           fecha de actualización.
         </p>
       </article>
+      </div>
     </div>
   </section>
 
@@ -171,6 +196,50 @@ const [sedePrincipal] = CONTACTO.sedes;
 <style>
   .privacidad-aviso {
     margin-bottom: var(--sp-l1);
+  }
+  /* El índice a la izquierda, fijo mientras se lee; el texto legal a la derecha. */
+  .legal-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+  .legal-indice { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--sp-6)); }
+  .legal-indice-titulo {
+    margin: 0;
+    padding-bottom: var(--sp-3);
+    border-bottom: 1px solid var(--c-border-strong);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+  .legal-indice a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-4);
+    min-height: 44px;
+    padding: var(--sp-3) 0;
+    border-bottom: 1px solid var(--c-border);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-medium);
+    color: var(--c-text-body);
+    text-decoration: none;
+    transition: color var(--t), padding-left var(--t);
+  }
+  .legal-indice a:hover { padding-left: var(--sp-2); color: var(--c-secondary); }
+  .legal-indice span {
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-accent-ink);
+  }
+  .legal-texto { grid-column: 6 / -1; }
+  @media (max-width: 1023.98px) {
+    .legal-grid { display: block; }
+    .legal-indice { position: static; margin-bottom: var(--sp-l2); }
   }
   mark {
     background: var(--c-warn-bg);

@@ -31,25 +31,32 @@ const recursos = await Promise.all(
   robots="noindex, follow"
 >
   <style slot="head">
-    .recursos-intro { max-width: 680px; margin-bottom: var(--sp-7); }
-    .recursos-intro p { font-size: var(--fs-md); color: var(--c-text-muted); line-height: 1.85; }
+    .recursos-intro {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: end;
+      margin-bottom: var(--sp-l3);
+    }
+    .recursos-intro .sh { grid-column: 1 / span 6; margin-bottom: 0; }
+    .recursos-intro p:not(.sh-label) { grid-column: 8 / -1; font-size: var(--fs-md); color: var(--c-text-muted); line-height: 1.7; }
     .recursos-intro a { color: var(--c-secondary); font-weight: var(--fw-semibold); text-underline-offset: 3px; }
 
     .recursos-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: var(--sp-6);
+      gap: var(--grid-gap);
     }
     .recurso-card {
       background: var(--c-bg-white);
-      border: 1px solid var(--c-border-light);
+      border: 1px solid var(--c-border);
       border-radius: var(--radius);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: box-shadow var(--t), border-color var(--t);
     }
-    .recurso-card:hover { box-shadow: var(--shadow-card-hover); border-color: var(--c-border); }
+    .recurso-card:hover { box-shadow: var(--shadow-card-hover); border-color: var(--c-border-strong); }
     .recurso-preview {
       position: relative;
       aspect-ratio: 4/3;
@@ -86,9 +93,13 @@ const recursos = await Promise.all(
       padding: var(--sp-1) var(--sp-2);
       border-radius: var(--radius-sm);
     }
-    .recurso-body { padding: var(--sp-4) var(--sp-5) var(--sp-5); flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); }
-    .recurso-titulo { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--c-text-heading); line-height: 1.35; }
-    .recurso-meta, .recurso-desc :global(p) { font-size: var(--fs-xs); color: var(--c-text-muted); }
+    .recurso-body { padding: var(--sp-5) var(--sp-6) var(--sp-6); flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); border-top: 1px solid var(--c-border); }
+    .recurso-titulo { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--c-text-heading); line-height: 1.3; }
+    .recurso-meta, .recurso-desc :global(p) { font-size: var(--fs-sm); color: var(--c-text-muted); }
+    @media (max-width: 1023.98px) {
+      .recursos-intro { display: block; }
+      .recursos-intro p:not(.sh-label) { margin-top: var(--sp-5); }
+    }
     .recurso-body .btn { align-self: flex-start; margin-top: auto; }
     .recurso-desc { margin-bottom: var(--sp-4); }
   </style>
@@ -103,6 +114,10 @@ const recursos = await Promise.all(
   <section class="sec sec--white">
     <div class="container">
       <div class="recursos-intro" data-aos="fade-up">
+        <div class="sh">
+          <p class="sh-label">Material de marca</p>
+          <h2 class="sh-title">Piezas oficiales, en su versión vigente</h2>
+        </div>
         <p>
           Los archivos publicados aquí son propiedad de INACONS S.R.L. Su uso debe respetar la
           <a href="/documentos/">normativa corporativa</a> y las versiones vigentes de cada pieza.
@@ -121,7 +136,7 @@ const recursos = await Promise.all(
                 <span class="recurso-tipo">{ETIQUETA[r.categoria]}</span>
               </div>
               <div class="recurso-body">
-                <h2 class="recurso-titulo">{r.titulo}</h2>
+                <h3 class="recurso-titulo">{r.titulo}</h3>
                 <p class="recurso-meta">{formato}{r.dimensiones && ` · ${r.dimensiones}`}</p>
                 <div class="recurso-desc"><r.Descripcion /></div>
                 <a href={r.archivo} download class="btn btn-primary btn-sm" data-astro-prefetch="false">

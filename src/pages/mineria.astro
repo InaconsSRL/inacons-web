@@ -5,7 +5,8 @@ import Icono from '../components/Icono.astro';
 import PestanaNueva from '../components/PestanaNueva.astro';
 import { formatoYPeso } from '../lib/archivos';
 import { BROCHURE, CIFRAS, NORMAS_ISO } from '../data/empresa';
-import imagenFondo from '../assets/imagenes/mineria_stand.webp';
+import imagenFondo from '../assets/imagenes/image_mineria.webp';
+import imagenStand from '../assets/imagenes/mineria_stand.webp';
 
 const URL_DOCUMENTOS = '/documentos/';
 
@@ -18,6 +19,13 @@ const URL_WHATSAPP = `https://wa.me/?text=${encodeURIComponent(TEXTO_COMPARTIR)}
 const URL_CORREO = `mailto:?subject=${encodeURIComponent('INACONS en el sector minero')}&body=${encodeURIComponent(TEXTO_COMPARTIR)}`;
 
 const badges = [CIFRAS.experiencia, NORMAS_ISO, CIFRAS.trabajadores];
+
+const SOLUCIONES = [
+  { titulo: 'Movimiento de tierras', texto: 'Corte, rellenos y nivelación de terrenos a gran escala.' },
+  { titulo: 'Construcción de campamentos mineros', texto: 'Construcción de vías, redes sanitarias, redes eléctricas y edificaciones.' },
+  { titulo: 'Obras electromecánicas', texto: 'Bombeo, subestaciones, redes eléctricas, automatización e instrumentación, mantenimiento industrial.' },
+  { titulo: 'Desarrollo de aplicaciones', texto: 'Tecnología BIM, automatización y digitalización de procesos y operaciones.' },
+];
 
 // Personas de contacto del diálogo. Editar acá para agregar, quitar o
 // corregir un dato — el markup de abajo solo itera esta lista.
@@ -57,265 +65,191 @@ const CONTACTOS = [
 >
 
   <style slot="head">
-    /*  El hero ocupa la pantalla completa por sí solo y "Nuestras
-        soluciones" es una sección normal debajo. Metidas las dos en un
-        único bloque de 100vh, ninguna llegaba a llenar la pantalla. */
+    /* ── HERO ──
+       La foto aérea de mina a pantalla completa, con el mensaje abajo a la
+       izquierda y las cifras en una banda al pie. min-height y no height: en
+       tablet el contenido pide más de una pantalla y con alto fijo se recortaba. */
     .mn-hero-screen {
       position: relative;
-      min-height: 100vh;
-      min-height: 100dvh;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
-      background: var(--c-primary);
+      min-height: clamp(620px, 100dvh, 1100px);
       overflow: hidden;
+      background: var(--c-night);
+      color: var(--c-text-white);
     }
-
-    /*  Un <Image> con srcset y no un background-image: esta página se abre
-        casi siempre desde el móvil, escaneando un QR, y el fondo se pedía a
-        1920 px en cualquier pantalla. Es la imagen LCP: va con prioridad. */
     .mn-bg {
       position: absolute;
       inset: 0;
+      z-index: -2;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      animation: hero-asentar 1600ms var(--ease-salida) both;
     }
-
-    /* Velo diagonal: oscuro a la izquierda (donde va el texto) y más
-       claro a la derecha (donde respira la foto). Nunca baja de 0.55
-       para que el blanco del texto siga en AA sobre cualquier zona. */
+    /*  --c-night y no --c-deep: la foto es arena clara y con el azul el velo
+        tenía que ser casi opaco para que el texto pasara AA. */
     .mn-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg,
-        color-mix(in srgb, var(--c-night) 93%, transparent) 0%,
-        color-mix(in srgb, var(--c-night) 86%, transparent) 40%,
-        color-mix(in srgb, var(--c-night) 58%, transparent) 70%,
-        color-mix(in srgb, var(--c-night) 75%, transparent) 100%);
+      z-index: -1;
+      background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--c-night) 78%, transparent) 0%, color-mix(in srgb, var(--c-night) 30%, transparent) 34%, color-mix(in srgb, var(--c-night) 92%, transparent) 100%),
+        linear-gradient(95deg, color-mix(in srgb, var(--c-night) 80%, transparent) 0%, color-mix(in srgb, var(--c-night) 30%, transparent) 60%, transparent 100%);
     }
-
     .mn-brand {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      /* Área de protección del logo = altura del isotipo (34px). */
-      padding: var(--sp-7) var(--sp-l1);
+      gap: var(--sp-4);
+      height: var(--header-h);
+      border-bottom: 1px solid var(--c-border-dark);
     }
-
-    .mn-logo { height: 34px; width: auto; display: block; }
-
+    .mn-logo { height: 40px; width: auto; }
+    .mn-brand-right { display: flex; align-items: center; gap: var(--sp-5); }
     .mn-back {
-      font-size: var(--fs-xs);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: var(--fs-sm);
       font-weight: var(--fw-medium);
       color: var(--c-on-dark-2);
       text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: color var(--t), border-color var(--t);
+      transition: color var(--t);
     }
-    .mn-back:hover { color: var(--c-text-white); border-color: currentColor; }
-
-    .mn-brand-right { display: flex; align-items: center; gap: var(--sp-4); }
-
-    .mn-share-btn span { display: none; }
-    @media (min-width: 480px) {
-      .mn-share-btn span { display: inline; }
-    }
-    /* En 320px el logo a 150px más el enlace y el botón no caben en una fila. */
-    @media (max-width: 399.98px) {
-      .mn-logo { width: 120px; height: auto; }
-      .mn-brand-right { gap: var(--sp-2); }
-    }
-
-    .mn-hero {
-      position: relative;
-      z-index: 2;
-      flex: 1 1 auto;
-      display: flex;
-      align-items: center;
-      gap: var(--sp-l3);
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 var(--sp-l1);
-    }
-
-    .mn-copy { flex: 0 1 560px; min-width: 0; }
-
+    .mn-back:hover { color: var(--c-text-white); }
+    .mn-hero { margin-top: auto; padding-top: var(--sp-l3); padding-bottom: var(--sp-l2); }
     .mn-eyebrow {
       display: flex;
       align-items: center;
-      gap: var(--sp-2);
-      font-size: var(--fs-xs);
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-6);
+      font-size: var(--fs-sm);
       font-weight: var(--fw-semibold);
       letter-spacing: var(--ls-label);
       text-transform: uppercase;
-      color: var(--c-accent);
-      margin-bottom: var(--sp-4);
+      color: var(--c-on-dark-1);
     }
-    .mn-eyebrow::before {
-      content: '';
-      width: 28px;
-      height: 1.5px;
-      background: var(--c-accent);
-      flex-shrink: 0;
-    }
-
+    .mn-eyebrow::before { content: ''; width: var(--sp-l2); height: 1px; background: var(--c-accent); flex-shrink: 0; }
     .mn-title {
-      font-size: var(--fs-display);
-      font-weight: var(--fw-display);
+      max-width: 14ch;
+      margin-bottom: var(--sp-5);
+      font-size: var(--fs-hero);
+      line-height: 1;
+      letter-spacing: -0.035em;
       color: var(--c-text-white);
-      line-height: 1.15;
-      letter-spacing: var(--ls-tight);
-      margin-bottom: var(--sp-4);
+      text-wrap: balance;
     }
+    .mn-sub { max-width: 46ch; margin-bottom: var(--sp-7); font-size: var(--fs-lg); line-height: 1.6; color: var(--c-on-dark-1); }
+    .mn-ctas { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+    .mn-entra { animation: entrada-subir 900ms var(--ease-salida) both; animation-delay: var(--d, 0ms); }
 
-    .mn-sub {
-      font-size: var(--fs-md);
-      color: var(--c-on-dark-2);
-      line-height: 1.6;
-      max-width: 44ch;
-      margin-bottom: var(--sp-6);
-    }
-
-    /*  Los 4 botones apilados en columna a la derecha suman, junto con
-        las cifras, más
-        alto del que entra en 768px sin scroll — medido: 837px de
-        contenido en un viewport de 768. Quedan en fila bajo el texto,
-        que es donde sí hay ancho de sobra, y las cifras solas ocupan la
-        columna derecha. */
-    .mn-ctas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--sp-3);
-    }
-
-    /* Cifras: mismo contrato data-counter que .hero-stats en index.astro.
-       .stat-num/.stat-label por defecto son de texto oscuro (design-system.css
-       los define para fondo claro); acá se sobreescribe el color, igual que
-       hace .hero-stat en el home, y se les da caja propia con filete de
-       acento. */
     .mn-badges {
-      flex: 1 1 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--sp-3);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0;
+      border-top: 1px solid var(--c-border-dark-strong);
     }
     .mn-badge {
-      text-align: left;
-      background: var(--c-surface-dark-2);
-      border-left: 3px solid var(--c-accent);
-      border-radius: var(--radius);
-      padding: var(--sp-3) var(--sp-5);
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      gap: var(--sp-2);
+      padding: var(--sp-7) var(--sp-7) var(--sp-l1);
+      border-left: 1px solid var(--c-border-dark);
     }
-    /* --fs-display: mismo tamaño que usa .hero-stat .stat-num en el home
-       para esta misma clase de cifra destacada — ver index.astro. */
-    .mn-badge .stat-label { margin-top: var(--sp-1); }
-
-    .mn-solutions {
-      background: var(--c-bg-white);
-      padding: var(--sp-6) var(--sp-l1);
+    .mn-badge:first-child { padding-left: 0; border-left: none; }
+    .mn-badge dd {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-display);
+      font-weight: var(--fw-bold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--c-text-white);
     }
+    .mn-badge dt { font-size: var(--fs-base); color: var(--c-on-dark-2); }
 
-    .mn-solutions-inner { max-width: 1200px; margin: 0 auto; }
-
-    .mn-solutions-label {
-      font-size: var(--fs-xs);
-      font-weight: var(--fw-semibold);
-      letter-spacing: var(--ls-label);
-      text-transform: uppercase;
-      color: var(--c-secondary);
-      margin-bottom: var(--sp-4);
+    /* ── SOLUCIONES ── */
+    .mn-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: start;
     }
-
-    /* .feature-* ya vienen de design-system.css listos para fondo claro.
-       Acá se afina el color del ícono a --c-accent-ink (--c-accent puro
-       falla AA sobre blanco, 2.93:1) y se sube el tamaño de texto: en
-       esta franja, a ancho completo, el tamaño por defecto del
-       componente se veía chico. */
-    .mn-solutions .feature-icon {
-      width: 60px;
-      height: 60px;
+    .mn-intro { grid-column: 1 / span 5; position: sticky; top: var(--sp-l1); }
+    .mn-foto { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); }
+    .mn-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .mn-soluciones { grid-column: 7 / -1; border-top: 1px solid var(--c-border-strong); }
+    .mn-solucion {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: var(--sp-5);
+      padding: var(--sp-7) 0;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .mn-solucion-num {
+      font-family: var(--font-display);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-ui);
+      line-height: 2.2;
       color: var(--c-accent-ink);
     }
-    .mn-solutions .feature-title { font-size: var(--fs-xl); }
-    .mn-solutions .feature-desc { font-size: var(--fs-base); line-height: 1.6; }
+    .mn-solucion-titulo { margin-bottom: var(--sp-2); font-size: var(--fs-xl); }
+    .mn-solucion-texto { font-size: var(--fs-md); line-height: 1.65; color: var(--c-text-muted); }
 
-    /* Dos columnas también en desktop (el sistema por defecto pone 4 en
-       una fila a este ancho — ver design-system.css). Acá se pidió
-       explícitamente dos filas de dos; el alto extra que eso agrega ya
-       no tiene que entrar en una sola pantalla, así que la página
-       scrollea a partir de acá y es intencional. */
-    @media (min-width: 1024px) {
-      .mn-solutions .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    /* ── CIERRE ── */
+    .mn-cierre {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-7);
     }
+    .mn-cierre .sh { margin-bottom: 0; }
+    .mn-cierre-acciones { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 
+    /* ── DIÁLOGOS ── .dialogo/.dialogo-caja vienen del sistema: acá solo su contenido. */
     .mn-compartir-link { display: flex; gap: var(--sp-2); }
     .mn-compartir-link .form-input { flex: 1 1 auto; min-width: 0; }
     .mn-compartir-redes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
-
-    /* Diálogo de contacto: .dialogo/.dialogo-caja vienen del sistema
-       (design-system.css) — acá solo se define la lista de personas. */
     .mn-contacto-item + .mn-contacto-item {
       margin-top: var(--sp-5);
       padding-top: var(--sp-5);
-      border-top: 1px solid var(--c-border-light);
+      border-top: 1px solid var(--c-border);
     }
-    .mn-contacto-nombre {
-      font-size: var(--fs-base);
-      font-weight: var(--fw-semibold);
-      color: var(--c-text-heading);
-    }
-    .mn-contacto-cargo {
-      font-size: var(--fs-xs);
-      color: var(--c-text-muted);
-      margin-top: var(--sp-1);
-      margin-bottom: var(--sp-3);
-    }
-    .mn-contacto-links { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .mn-contacto-nombre { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--c-text-heading); }
+    .mn-contacto-cargo { font-size: var(--fs-sm); color: var(--c-text-muted); margin-top: var(--sp-1); margin-bottom: var(--sp-3); }
+    .mn-contacto-links { display: flex; flex-direction: column; gap: var(--sp-1); }
     .mn-contacto-links a {
       display: inline-flex;
       align-items: center;
       gap: var(--sp-2);
-      font-size: var(--fs-sm);
+      min-height: var(--tap-min);
+      font-size: var(--fs-base);
       color: var(--c-secondary);
       text-decoration: none;
     }
     .mn-contacto-links a:hover { text-decoration: underline; }
 
+    @media (prefers-reduced-motion: reduce) {
+      .mn-bg,
+      .mn-entra { animation: none; }
+    }
     @media (max-width: 1023.98px) {
-      /*  El hero pasa a columna acá abajo, y eso pide más alto del que
-          min-height:100vh da por sí solo. Con min-height (no height) el
-          bloque puede crecer más de una pantalla sin recortar nada, pero
-          se deja el reset explícito igual: ya costó una tarde encontrar
-          este mismo síntoma una vez (768×1024, contenido invisible) y es
-          más barato dejarlo escrito que confiar en la memoria. */
-      .mn-hero-screen { height: auto; overflow: visible; }
-      .mn-hero {
-        flex-direction: column;
-        align-items: flex-start;
-        padding-top: var(--sp-6);
-        padding-bottom: var(--sp-6);
-        gap: var(--sp-6);
-      }
-      .mn-badges { width: 100%; flex-direction: row; flex-wrap: wrap; }
-      .mn-badge { flex: 1 1 200px; }
+      .mn-grid { display: block; }
+      .mn-intro { position: static; margin-bottom: var(--sp-l1); }
     }
-
-    @media (max-width: 767.98px) {
-      .mn-brand { padding: var(--sp-5) var(--sp-4); }
-      .mn-hero { padding: 0 var(--sp-4); }
-      /* Un escalón abajo de --fs-display: en 360px el título entra en dos líneas. */
-      .mn-title { font-size: var(--fs-section); }
-      .mn-sub { max-width: none; }
-      .mn-ctas .btn { flex: 1 1 calc(50% - var(--sp-3) / 2); }
-      .mn-solutions { padding: var(--sp-5) var(--sp-4) var(--sp-6); }
-    }
-
-    @media (max-width: 479.98px) {
-      .mn-ctas .btn { flex: 1 1 100%; }
+    @media (max-width: 639.98px) {
+      .mn-back { display: none; }
+      .mn-logo { height: 34px; }
+      .mn-ctas { flex-direction: column; }
+      .mn-badges { grid-template-columns: 1fr; }
+      .mn-badge,
+      .mn-badge:first-child { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; padding: var(--sp-4) 0; border-left: none; border-bottom: 1px solid var(--c-border-dark); }
     }
   </style>
 
@@ -323,92 +257,90 @@ const CONTACTOS = [
     <Image class="mn-bg" src={imagenFondo} alt="" quality={70} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="mn-overlay"></div>
 
-    <div class="mn-brand">
-      <img
-        src="/assets/imagenes/logos/logo_inacons_white.svg"
-        alt="INACONS"
-        class="mn-logo"
-        width="150"
-        height="34"
-      />
+    <div class="container mn-brand">
+      <img src="/assets/imagenes/logos/logo_inacons_white.svg" alt="INACONS" class="mn-logo" width="160" height="40" />
       <div class="mn-brand-right">
         <a href="/" class="mn-back">inacons.com.pe</a>
-        <button type="button" class="btn-control btn-control--dark mn-share-btn" commandfor="dlg-compartir" command="show-modal" aria-haspopup="dialog">
+        <button type="button" class="btn-control btn-control--dark" commandfor="dlg-compartir" command="show-modal" aria-haspopup="dialog">
           <Icono nombre="compartir" tam={14} />
-          <span>Compartir</span>
+          Compartir
         </button>
       </div>
     </div>
 
-    <div class="mn-hero">
-      <div class="mn-copy">
-        <p class="mn-eyebrow" data-aos="fade-up">Minería</p>
-        <h1 class="mn-title" data-aos="fade-up" data-aos-delay="80">
-          INACONS en el sector minero
-        </h1>
-        <p class="mn-sub" data-aos="fade-up" data-aos-delay="160">
-          Confianza construida, operación asegurada
-        </p>
-
-        <div class="mn-ctas" data-aos="fade-up" data-aos-delay="240">
-          <a class="btn btn-primary btn-lg" href={BROCHURE} target="_blank" rel="noopener" data-astro-prefetch="false">
-            Brochure ({formatoYPeso(BROCHURE)})<PestanaNueva />
-          </a>
-          <button type="button" class="btn btn-primary btn-lg" commandfor="dlg-contacto" command="show-modal" aria-haspopup="dialog">
-            Contacto
-          </button>
-          <a class="btn btn-primary btn-lg" href={URL_DOCUMENTOS}>
-            Cumplimiento
-          </a>
-        </div>
+    <div class="container mn-hero">
+      <p class="mn-eyebrow mn-entra">Minería</p>
+      <h1 class="mn-title mn-entra" style="--d: 120ms">INACONS en el sector minero</h1>
+      <p class="mn-sub mn-entra" style="--d: 240ms">Confianza construida, operación asegurada</p>
+      <div class="mn-ctas mn-entra" style="--d: 360ms">
+        <button type="button" class="btn btn-accent btn-lg" commandfor="dlg-contacto" command="show-modal" aria-haspopup="dialog">
+          Contacto comercial
+          <Icono nombre="flecha-derecha" tam={16} />
+        </button>
+        <a class="btn btn-outline-light btn-lg" href={BROCHURE} target="_blank" rel="noopener" data-astro-prefetch="false">
+          Brochure ({formatoYPeso(BROCHURE)})<PestanaNueva />
+        </a>
+        <a class="btn btn-outline-light btn-lg" href={URL_DOCUMENTOS}>Cumplimiento</a>
       </div>
+    </div>
 
-      <div class="mn-badges" data-aos="fade-left" data-aos-delay="200">
+    <!-- Cifras del brochure (src/data/empresa.ts). data-counter es el contrato con main.ts. -->
+    <div class="container">
+      <dl class="mn-badges mn-entra" style="--d: 520ms">
         {badges.map((c) => (
-          <div class="mn-badge card--stat card--stat-lg card--stat-oscuro">
-            <span class="stat-num" data-counter={c.valor} data-prefix={c.prefijo} data-suffix={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</span>
-            <span class="stat-label">{c.rotulo}</span>
+          <div class="mn-badge">
+            <dt>{c.rotulo}</dt>
+            <dd data-counter={c.valor} data-prefix={c.prefijo} data-suffix={c.sufijo}>{c.prefijo}{c.valor}{c.sufijo}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   </div>
 
-  <div class="mn-solutions">
-    <div class="mn-solutions-inner">
-      <p class="mn-solutions-label">Soluciones integrales para las operaciones mineras de alta exigencia</p>
-      <div class="feature-grid">
-          <div class="feature-item">
-            <span class="feature-icon">
-              <Icono nombre="montana" tam={28} />
-            </span>
-            <h2 class="feature-title">Movimiento de tierras</h2>
-            <p class="feature-desc">Corte, rellenos y nivelación de terrenos a gran escala.</p>
+  <section class="sec sec--white">
+    <div class="container">
+      <div class="mn-grid">
+        <div class="mn-intro">
+          <div class="sh" data-aos="fade-up">
+            <p class="sh-label">Capacidades</p>
+            <h2 class="sh-title">Soluciones integrales para las operaciones mineras de alta exigencia</h2>
           </div>
-          <div class="feature-item">
-            <span class="feature-icon">
-              <Icono nombre="campamento" tam={28} />
-            </span>
-            <h2 class="feature-title">Construcción de campamentos mineros</h2>
-            <p class="feature-desc">Construcción de vías, redes sanitarias, redes eléctricas y edificaciones.</p>
+          <div class="mn-foto" data-aos="revelar">
+            <Image quality={70} src={imagenStand} alt="Equipo de INACONS en su stand de feria minera" widths={[480, 720, 960]} sizes="(min-width: 1024px) 38vw, 100vw" loading="lazy" />
           </div>
-          <div class="feature-item">
-            <span class="feature-icon">
-              <Icono nombre="rayo" tam={28} />
-            </span>
-            <h2 class="feature-title">Obras electromecánicas</h2>
-            <p class="feature-desc">Bombeo, subestaciones, redes eléctricas, automatización e instrumentación, mantenimiento industrial.</p>
-          </div>
-          <div class="feature-item">
-            <span class="feature-icon">
-              <Icono nombre="capas" tam={28} />
-            </span>
-            <h2 class="feature-title">Desarrollo de aplicaciones</h2>
-            <p class="feature-desc">Tecnología BIM, automatización y digitalización de procesos y operaciones.</p>
-          </div>
+        </div>
+        <ol class="mn-soluciones">
+          {SOLUCIONES.map((sol, n) => (
+            <li class="mn-solucion" data-aos="fade-up" data-aos-delay={n * 80}>
+              <span class="mn-solucion-num" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="mn-solucion-titulo">{sol.titulo}</h3>
+                <p class="mn-solucion-texto">{sol.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
-  </div>
+  </section>
+
+  <section class="sec sec--deep sec--plano">
+    <div class="container">
+      <div class="mn-cierre">
+        <div class="sh" data-aos="fade-up">
+          <p class="sh-label">Hablemos de tu operación</p>
+          <h2 class="sh-title">Escribe directamente al área que corresponda</h2>
+        </div>
+        <div class="mn-cierre-acciones" data-aos="fade-up" data-aos-delay="100">
+          <button type="button" class="btn btn-accent btn-lg" commandfor="dlg-contacto" command="show-modal" aria-haspopup="dialog">
+            Contacto comercial
+            <Icono nombre="flecha-derecha" tam={16} />
+          </button>
+          <a class="btn btn-outline-light btn-lg" href="/servicios/mineria/">Ver el servicio de Minería</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Diálogo de contacto — abre desde el botón "Contacto" de arriba -->
   <dialog class="dialogo" id="dlg-contacto" aria-labelledby="dlg-contacto-titulo">

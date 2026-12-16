@@ -2374,10 +2374,14 @@ html {
     transition: background var(--t), color var(--t), border-color var(--t);
 }
 
-.footer-social a:hover {
+/*  .footer-section delante: la regla de los enlaces del pie (blanco al pasar)
+    tiene más especificidad que una clase sola, y dejaba el icono blanco
+    sobre la caja blanca. */
+.footer-section .footer-social a:hover {
     background: var(--c-text-white);
     border-color: var(--c-text-white);
     color: var(--c-primary);
+    text-decoration: none;
 }
 
 /* h2 y no h3: el pie no cuelga de ninguna sección de la página. */
@@ -2789,6 +2793,12 @@ body.menu-open {
 .mobile-menu-socials {
     display: flex;
     gap: var(--sp-2);
+}
+
+.mobile-menu-socials a:hover {
+    background: var(--c-text-white);
+    border-color: var(--c-text-white);
+    color: var(--c-primary);
 }
 
 .mobile-menu-socials a {

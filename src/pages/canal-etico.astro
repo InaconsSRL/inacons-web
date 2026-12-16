@@ -22,6 +22,12 @@ const CANALES = [
 // formulario. Van como lista para que el indicador y los paneles no se desfasen.
 const PASOS = ['Términos', 'Tipo', 'Tu reporte'];
 
+const GARANTIAS = [
+  { titulo: 'Reporte anónimo', texto: 'Puedes reportar sin dar tu nombre. Si te identificas, tu identidad no se revela sin tu consentimiento, salvo obligación legal.' },
+  { titulo: 'Protección contra represalias', texto: 'Queda terminantemente prohibida cualquier represalia contra quien use este canal de buena fe.' },
+  { titulo: 'Atención especializada', texto: 'Cada reporte llega solo a las personas responsables de su tipo y se gestiona con confidencialidad.' },
+];
+
 const RELACIONES = ['Colaborador', 'Cliente', 'Proveedor o subcontratista', 'Comunidad o vecino', 'Otro'];
 
 // Sin endpoint no hay a dónde enviar: el formulario se muestra apagado y no
@@ -32,7 +38,37 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
 <BaseLayout title="Canal Ético: denuncias y consultas confidenciales | INACONS" description="Reporta de forma confidencial o anónima denuncias, consultas, quejas y sugerencias. Cada reporte llega solo a las personas responsables de su tipo.">
 
   <style slot="head">
-    .guarantees-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); margin-top: var(--sp-l2); }
+    /* Garantías: el compromiso a la izquierda y las tres garantías numeradas a la derecha. */
+    .garantias-grid,
+    .reporte-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: start;
+    }
+    .garantias-grid .sh { grid-column: 1 / span 5; margin-bottom: 0; }
+    .garantias-cta { margin-top: var(--sp-7); }
+    .garantias { grid-column: 7 / -1; border-top: 1px solid var(--c-border-dark-strong); }
+    .garantia {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: var(--sp-5);
+      padding: var(--sp-7) 0;
+      border-bottom: 1px solid var(--c-border-dark-strong);
+    }
+    .garantia-num {
+      font-family: var(--font-display);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-ui);
+      line-height: 2.2;
+      color: var(--c-accent);
+    }
+    .garantia-titulo { margin-bottom: var(--sp-2); font-size: var(--fs-xl); color: var(--c-text-white); }
+    .garantia-texto { font-size: var(--fs-md); line-height: 1.65; color: var(--c-on-dark-2); }
+    /* Reporte: la explicación acompaña, fija, mientras se avanza por los pasos. */
+    .reporte-intro { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--sp-6)); }
+    .reporte-wrap { grid-column: 6 / -1; }
     .terms-box {
       border: 1.5px solid var(--c-border); border-radius: var(--radius);
       padding: var(--sp-6) var(--sp-7); height: 280px; overflow-y: auto;
@@ -72,7 +108,6 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
     }
     .check-label { font-size: var(--fs-base); font-weight: var(--fw-semibold); color: var(--c-text-heading); line-height: 1.4; }
     .terms-accept:has(input:checked) .check-label { color: var(--c-secondary); }
-    .reporte-wrap { max-width: 800px; margin: 0 auto; }
     .form-estado:not(:empty) { margin-bottom: var(--sp-6); }
     .reporte-no-disponible { margin-bottom: var(--sp-6); }
     /*  Un paso a la vez, todos en el mismo lugar. Sin JavaScript no hay quien los
@@ -100,8 +135,11 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
       font-size: var(--fs-sm);
       color: var(--c-text-body);
     }
-    @media (max-width: 767.98px) {
-      .guarantees-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1023.98px) {
+      .garantias-grid,
+      .reporte-grid { display: block; }
+      .garantias { margin-top: var(--sp-l2); }
+      .reporte-intro { position: static; }
     }
   </style>
 
@@ -114,46 +152,40 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
   />
 
   <!-- ① GARANTÍAS -->
-  <section class="sec sec--muted">
+  <section class="sec sec--deep sec--plano">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
-        <p class="sh-label">Integridad y confianza</p>
-        <h2 class="sh-title">Un canal seguro y confidencial</h2>
-        <p class="sh-desc">En INACONS S.R.L., la integridad no es negociable. Este canal está diseñado para que colaboradores, clientes y proveedores puedan reportar cualquier actividad que vulnere nuestra ética.</p>
-      </div>
-      <div class="guarantees-grid">
-        <div class="feature-item feature-item--card feature-item--fila" data-aos="fade-up" data-aos-delay="80">
-          <div class="feature-icon"><Icono nombre="ojo-tachado" tam={24} /></div>
-          <div>
-            <p class="feature-title">Reporte anónimo</p>
-            <p class="feature-desc">Puedes reportar sin dar tu nombre. Si te identificas, tu identidad no se revela sin tu consentimiento, salvo obligación legal.</p>
-          </div>
+      <div class="garantias-grid">
+        <div class="sh" data-aos="fade-up">
+          <p class="sh-label">Integridad y confianza</p>
+          <h2 class="sh-title">Un canal seguro y confidencial</h2>
+          <p class="sh-desc">En INACONS S.R.L., la integridad no es negociable. Este canal está diseñado para que colaboradores, clientes y proveedores puedan reportar cualquier actividad que vulnere nuestra ética.</p>
+          <a class="btn btn-accent garantias-cta" href="#reporte">Hacer un reporte <Icono nombre="flecha-derecha" tam={16} /></a>
         </div>
-        <div class="feature-item feature-item--card feature-item--fila" data-aos="fade-up" data-aos-delay="160">
-          <div class="feature-icon"><Icono nombre="escudo-check" tam={24} /></div>
-          <div>
-            <p class="feature-title">Protección contra represalias</p>
-            <p class="feature-desc">Queda terminantemente prohibida cualquier represalia contra quien use este canal de buena fe.</p>
-          </div>
-        </div>
-        <div class="feature-item feature-item--card feature-item--fila" data-aos="fade-up" data-aos-delay="240">
-          <div class="feature-icon"><Icono nombre="equipo" tam={24} /></div>
-          <div>
-            <p class="feature-title">Atención especializada</p>
-            <p class="feature-desc">Cada reporte llega solo a las personas responsables de su tipo y se gestiona con confidencialidad.</p>
-          </div>
-        </div>
+        <ol class="garantias">
+          {GARANTIAS.map((g, n) => (
+            <li class="garantia" data-aos="fade-up" data-aos-delay={n * 90}>
+              <span class="garantia-num" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="garantia-titulo">{g.titulo}</h3>
+                <p class="garantia-texto">{g.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
 
   <!-- ② REPORTE EN TRES PASOS: términos, tipo y datos, uno a la vez y en el mismo lugar -->
-  <section class="sec sec--white" id="reporte">
+  <section class="sec sec--muted" id="reporte">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
-        <p class="sh-label">Haz tu reporte</p>
-        <h2 class="sh-title">Tres pasos, en esta misma pantalla</h2>
-        <p class="sh-desc">Acepta los términos, elige el tipo de reporte y cuéntanos qué pasó. Cada reporte llega solo a las personas responsables de su tipo y se atiende de forma confidencial.</p>
+      <div class="reporte-grid">
+      <div class="reporte-intro">
+        <div class="sh" data-aos="fade-up">
+          <p class="sh-label">Haz tu reporte</p>
+          <h2 class="sh-title">Tres pasos, en esta misma pantalla</h2>
+          <p class="sh-desc">Acepta los términos, elige el tipo de reporte y cuéntanos qué pasó. Cada reporte llega solo a las personas responsables de su tipo y se atiende de forma confidencial.</p>
+        </div>
       </div>
 
       <div class="reporte-wrap" data-aos="fade-up">
@@ -330,15 +362,16 @@ const conTurnstile = Boolean(PUBLIC_CONTACT_ENDPOINT && PUBLIC_TURNSTILE_SITE_KE
 
               <div class="pasos-acciones">
                 <button type="button" class="btn btn-outline" data-accion="atras">Atrás</button>
-                <button type="submit" class="btn btn-primary" id="reporteEnviar" disabled>
-                  <Icono nombre="enviar" tam={14} />
+                <button type="submit" class="btn btn-accent" id="reporteEnviar" disabled>
                   Enviar reporte
+                  <Icono nombre="enviar" tam={16} />
                 </button>
               </div>
             </div>
 
           </form>
         </div>
+      </div>
       </div>
     </div>
   </section>

@@ -159,8 +159,17 @@ formularios, Worker, metadatos y datos estructurados.
   `initResponsive`, `initScrollHint`): la entrada del titular es CSS y los logos van en una
   retícula quieta, a su color.
 - **Interiores.** Nosotros, Servicios y la ficha de proyecto se recompusieron (filas
-  editoriales, ficha técnica en banda, portafolio con `ObraCard`); el resto hereda el
-  sistema. `MediaCard` queda solo en `/sistema/`.
+  editoriales, ficha técnica en banda, portafolio con `ObraCard`). `MediaCard` queda solo en
+  `/sistema/`.
+- **Segunda pasada (2026-12-16).** Las que solo heredaban el sistema: Contacto (canales en
+  ficha fija junto al formulario, oficinas sobre azul profundo), Cumplimiento (registro de
+  documentos en filas en vez de tarjetas; fuera la banda de normas, que repetía la lista),
+  Canal Ético (garantías numeradas y el asistente junto a su explicación; el formulario y
+  sus campos no se tocaron), Sostenibilidad, Minería (hero con la foto aérea de mina; la
+  del stand baja a la sección de capacidades, y un cierre que enlaza al servicio),
+  Privacidad (índice lateral con anclas; el texto legal, intacto), Recursos y 404. Los
+  iconos de redes del pie quedaban blancos sobre blanco al pasar el cursor: la regla de los
+  enlaces del pie ganaba en especificidad.
 - **Se mantuvo.** El trato de «tú» (el encargo traía «su próximo proyecto»): decisión del
   2026-11-04. No se agregaron cifras, clientes ni certificaciones; los cuatro diferenciadores
   del home salen de lo que el sitio ya documenta.

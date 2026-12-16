@@ -7,32 +7,69 @@ import { Image } from 'astro:assets';
 import imagenHero from '../assets/imagenes/sostenibilidad.webp';
 import imagenSocial from '../assets/imagenes/aldeas_infantiles.jpg';
 import imagenSeguridad from '../assets/imagenes/seguridad.png';
+
+const ODS = [
+  { numero: 'ODS 9', nombre: 'Industria, innovación e infraestructura', texto: 'Construimos infraestructura resiliente que impulsa el desarrollo económico.' },
+  { numero: 'ODS 13', nombre: 'Acción por el clima', texto: 'Gestionamos el impacto ambiental de cada obra con un sistema certificado en ISO 14001.' },
+  { numero: 'ODS 8', nombre: 'Trabajo decente y crecimiento económico', texto: 'Empleo formal y seguro en obra, con seguridad y salud en el trabajo certificadas en ISO 45001.' },
+  { numero: 'ODS 10', nombre: 'Reducción de las desigualdades', texto: 'Apoyamos a niños y familias en situación de vulnerabilidad a través de Aldeas Infantiles.' },
+];
 ---
 
 <BaseLayout title="Sostenibilidad, seguridad y ambiente en obra | INACONS" description="Responsabilidad social, seguridad y gestión ambiental en cada proyecto de INACONS, con ISO 45001 e ISO 14001 aplicadas en obra.">
 
   <style slot="head">
+    /* Texto en cinco columnas y foto en seis, alternando de lado. */
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--sp-l3);
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
       align-items: center;
     }
-    .split-img { position: relative; height: 480px; overflow: hidden; border-radius: var(--radius); }
-    .split-img img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow); }
-    .split-img:hover img { transform: scale(1.03); }
-    .split-right .split-img { order: 2; }
-    .split-right .split-text { order: 1; }
-    .ods-grid { margin-top: var(--sp-l2); }
-    .safety-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
-    @media (max-width: 767.98px) {
-      .split-grid { grid-template-columns: 1fr; gap: var(--sp-7); }
-      .split-img { height: 260px; }
-      .split-right .split-img, .split-right .split-text { order: 0; }
+    .split-text { grid-column: 1 / span 5; grid-row: 1; }
+    .split-img { grid-column: 7 / -1; grid-row: 1; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); }
+    .split-img img { width: 100%; height: 100%; object-fit: cover; }
+    .split-grid:not(.split-right) .split-text { grid-column: 8 / -1; }
+    .split-grid:not(.split-right) .split-img { grid-column: 1 / span 6; }
+    .split-text .sh { margin-bottom: var(--sp-7); }
+    /*  El icono lo pinta <Icono>: hereda el color de la fila (regla 1). */
+    .safety-lista { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--c-border-dark-strong); }
+    .safety-lista li {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      padding: var(--sp-4) 0;
+      border-bottom: 1px solid var(--c-border-dark-strong);
+      font-family: var(--font-display);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+      color: var(--c-text-white);
     }
-    @media (min-width: 768px) and (max-width: 1023.98px) {
-      .split-grid { gap: var(--sp-l2); }
-      .split-img { height: 360px; }
+
+    /* ODS: cuatro columnas con filete, el número arriba. */
+    .ods { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-l1) var(--grid-gap); }
+    .ods-item { padding-top: var(--sp-5); border-top: 1px solid var(--c-border-strong); }
+    .ods-num {
+      display: block;
+      margin-bottom: var(--sp-l1);
+      font-family: var(--font-display);
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--ls-tight);
+      line-height: 1;
+      color: var(--c-accent-ink);
+    }
+    .ods-nombre { margin-bottom: var(--sp-3); font-size: var(--fs-lg); line-height: 1.25; }
+    .ods-texto { font-size: var(--fs-base); line-height: 1.65; color: var(--c-text-muted); }
+
+    @media (max-width: 1023.98px) {
+      .split-grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: var(--sp-l1); }
+      .ods { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 639.98px) {
+      .ods,
+      .safety-lista { grid-template-columns: 1fr; }
+      .ods-num { margin-bottom: var(--sp-5); }
     }
   </style>
 
@@ -49,8 +86,8 @@ import imagenSeguridad from '../assets/imagenes/seguridad.png';
   <section class="sec sec--white">
     <div class="container">
       <div class="split-grid split-right">
-        <div class="split-text" data-aos="fade-right" data-aos-duration="800">
-          <div class="sh sh--left sh--narrow">
+        <div class="split-text" data-aos="fade-up">
+          <div class="sh">
             <p class="sh-label">Responsabilidad social</p>
             <h2 class="sh-title">Nuestro compromiso social</h2>
             <p class="sh-desc">En INACONS asumimos un compromiso con el bienestar social y el desarrollo sostenible. A través de nuestra donación a Aldeas Infantiles apoyamos a niños y familias en situación de vulnerabilidad.</p>
@@ -60,7 +97,7 @@ import imagenSeguridad from '../assets/imagenes/seguridad.png';
             Contáctanos <Icono nombre="flecha-derecha" tam={14} />
           </a>
         </div>
-        <div class="split-img" data-aos="fade-left" data-aos-duration="800">
+        <div class="split-img" data-aos="revelar">
           <Image quality={70} src={imagenSocial} alt="Compromiso Social INACONS" widths={[480, 720, 960]} sizes="(min-width: 768px) 50vw, 100vw" />
         </div>
       </div>
@@ -68,24 +105,24 @@ import imagenSeguridad from '../assets/imagenes/seguridad.png';
   </section>
 
   <!-- ② SEGURIDAD -->
-  <section class="sec sec--muted">
+  <section class="sec sec--dark sec--plano">
     <div class="container">
       <div class="split-grid">
-        <div class="split-img" data-aos="fade-right" data-aos-duration="800">
+        <div class="split-img" data-aos="revelar">
           <Image quality={70} src={imagenSeguridad} alt="Seguridad y Prevención INACONS" widths={[400, 600]} sizes="(min-width: 768px) 50vw, 100vw" />
         </div>
-        <div class="split-text" data-aos="fade-left" data-aos-duration="800">
-          <div class="sh sh--left sh--narrow">
+        <div class="split-text" data-aos="fade-up">
+          <div class="sh">
             <p class="sh-label">Cultura de seguridad</p>
             <h2 class="sh-title">Seguridad y prevención</h2>
             <p class="sh-desc">En INACONS trabajamos con una política de cero accidentes y un sistema de seguridad y salud en el trabajo certificado en ISO 45001. Desarrollamos iniciativas de reconocimiento, orden en obra y participación de todas las áreas en la prevención.</p>
           </div>
-          <div class="safety-chips">
-            <div class="chip"><Icono nombre="escudo-check" /> Cero Accidentes</div>
-            <div class="chip"><Icono nombre="equipo" /> Cultura Preventiva</div>
-            <div class="chip"><Icono nombre="premio" /> Reconocimientos</div>
-            <div class="chip"><Icono nombre="portapapeles-check" /> Orden en Obra</div>
-          </div>
+          <ul class="safety-lista">
+            <li><Icono nombre="escudo-check" tam={20} /> Cero accidentes</li>
+            <li><Icono nombre="equipo" tam={20} /> Cultura preventiva</li>
+            <li><Icono nombre="premio" tam={20} /> Reconocimientos</li>
+            <li><Icono nombre="portapapeles-check" tam={20} /> Orden en obra</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -94,34 +131,20 @@ import imagenSeguridad from '../assets/imagenes/seguridad.png';
   <!-- ③ ODS -->
   <section class="sec sec--white">
     <div class="container">
-      <div class="sh sh--center sh--medium" data-aos="fade-up">
+      <div class="sh sh--medium" data-aos="fade-up">
         <p class="sh-label">Agenda 2030</p>
         <h2 class="sh-title">Objetivos de Desarrollo Sostenible</h2>
         <p class="sh-desc">Los cuatro Objetivos de Desarrollo Sostenible de las Naciones Unidas a los que contribuye nuestro trabajo.</p>
       </div>
-      <div class="feature-grid ods-grid">
-        <div class="feature-item feature-item--card feature-item--centrado" data-aos="fade-up" data-aos-delay="100">
-          <div class="feature-icon"><Icono nombre="edificio-oficinas" tam={24} /></div>
-          <p class="feature-title">ODS 9 · Industria, innovación e infraestructura</p>
-          <p class="feature-desc">Construimos infraestructura resiliente que impulsa el desarrollo económico.</p>
-        </div>
-        <div class="feature-item feature-item--card feature-item--centrado" data-aos="fade-up" data-aos-delay="180">
-          <div class="feature-icon"><Icono nombre="hoja" tam={24} /></div>
-          <p class="feature-title">ODS 13 · Acción por el clima</p>
-          <p class="feature-desc">Gestionamos el impacto ambiental de cada obra con un sistema certificado en ISO 14001.</p>
-        </div>
-        <div class="feature-item feature-item--card feature-item--centrado" data-aos="fade-up" data-aos-delay="260">
-          <div class="feature-icon"><Icono nombre="equipo" tam={24} />
-          </div>
-          <p class="feature-title">ODS 8 · Trabajo decente y crecimiento económico</p>
-          <p class="feature-desc">Empleo formal y seguro en obra, con seguridad y salud en el trabajo certificadas en ISO 45001.</p>
-        </div>
-        <div class="feature-item feature-item--card feature-item--centrado" data-aos="fade-up" data-aos-delay="340">
-          <div class="feature-icon"><Icono nombre="manos-corazon" tam={24} /></div>
-          <p class="feature-title">ODS 10 · Reducción de las desigualdades</p>
-          <p class="feature-desc">Apoyamos a niños y familias en situación de vulnerabilidad a través de Aldeas Infantiles.</p>
-        </div>
-      </div>
+      <ul class="ods">
+        {ODS.map((o, i) => (
+          <li class="ods-item" data-aos="fade-up" data-aos-delay={i * 80}>
+            <span class="ods-num">{o.numero}</span>
+            <h3 class="ods-nombre">{o.nombre}</h3>
+            <p class="ods-texto">{o.texto}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
